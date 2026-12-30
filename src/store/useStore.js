@@ -89,6 +89,15 @@ export const useStore = create(persist((set, get) => ({
   addToCart: (item) => set((state) => ({
     cart: [...state.cart.filter((cartItem) => cartItem.productId !== item.productId), item],
   })),
+  updateCartQuantity: (productId, quantity) => set((state) => ({
+    cart: state.cart.map((item) => item.productId === productId
+      ? { ...item, quantity: Math.max(1, Number(quantity) || 1) }
+      : item),
+  })),
+  removeFromCart: (productId) => set((state) => ({
+    cart: state.cart.filter((item) => item.productId !== productId),
+  })),
+  clearCart: () => set({ cart: [] }),
   sendEnquiry: (enquiry) => set((state) => ({
     enquiries: [{ id: `ENQ-${Date.now()}`, status: 'Sent', createdAt: new Date().toISOString(), suppliers: ['Greenleaf Timbers', 'Shree Plywood Hub'], ...enquiry }, ...state.enquiries],
   })),

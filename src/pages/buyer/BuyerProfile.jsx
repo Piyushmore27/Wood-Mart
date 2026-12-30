@@ -1,11 +1,11 @@
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { ArrowLeft, Camera, ChevronRight, Heart, HelpCircle, Languages, LogOut, MapPin, MessageCircle, PackageCheck, Pencil, ShieldCheck, Smartphone, Trash2 } from 'lucide-react'
+import { ArrowLeft, Camera, ChevronRight, Heart, HelpCircle, Languages, LogOut, MapPin, MessageCircle, PackageCheck, Pencil, ShieldCheck, ShoppingCart, Smartphone, Trash2 } from 'lucide-react'
 import { useStore } from '../../store/useStore'
 
 export default function BuyerProfile() {
   const navigate = useNavigate()
-  const { buyerProfile, updateBuyerProfile, logout, deleteAccount, toast, orders, enquiries, quotations, wishlist } = useStore()
+  const { buyerProfile, updateBuyerProfile, logout, deleteAccount, toast, orders, enquiries, quotations, wishlist, cart } = useStore()
   const [view, setView] = useState('menu')
   const [draft, setDraft] = useState({ ...buyerProfile })
   const [errors, setErrors] = useState({})
@@ -118,6 +118,7 @@ export default function BuyerProfile() {
           <button onClick={() => navigate('/buyer/enquiries')}><i><MessageCircle size={17} /></i><span>Enquiries ({enquiries.length})</span><ChevronRight size={17} /></button>
           <button onClick={() => navigate('/buyer/quotations')}><i><Languages size={17} /></i><span>Quotations ({quotations.length})</span><ChevronRight size={17} /></button>
           <button onClick={() => navigate('/buyer/wishlist')}><i><Heart size={17} /></i><span>Wishlist ({wishlist.length})</span><ChevronRight size={17} /></button>
+          <button onClick={() => navigate('/buyer/cart')}><i><ShoppingCart size={17} /></i><span>Cart ({cart.length})</span><ChevronRight size={17} /></button>
         </section>
         <section className="buyer-setting-card">
           <button onClick={() => setView('mobile')}><i><Smartphone size={17} /></i><span>Change mobile number</span><ChevronRight size={17} /></button>

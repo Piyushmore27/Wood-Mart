@@ -9,6 +9,7 @@ import BuyerHome from '../pages/buyer/BuyerHome'
 import SearchPage from '../pages/buyer/SearchPage'
 import ProductDetail from '../pages/buyer/ProductDetail'
 import Wishlist from '../pages/buyer/Wishlist'
+import Cart from '../pages/buyer/Cart'
 import Enquiries from '../pages/buyer/Enquiries'
 import Quotations from '../pages/buyer/Quotations'
 import Suppliers from '../pages/buyer/Suppliers'
@@ -64,6 +65,7 @@ export default function App() {
           <Route path="/buyer/search" element={<RouteTransition><SearchPage /></RouteTransition>} />
           <Route path="/buyer/product/:id" element={<RouteTransition><ProductDetail /></RouteTransition>} />
           <Route path="/buyer/wishlist" element={<ProtectedRoute role="buyer"><RouteTransition><Wishlist /></RouteTransition></ProtectedRoute>} />
+          <Route path="/buyer/cart" element={<ProtectedRoute role="buyer"><RouteTransition><Cart /></RouteTransition></ProtectedRoute>} />
           <Route path="/buyer/enquiries" element={<ProtectedRoute role="buyer"><RouteTransition><Enquiries /></RouteTransition></ProtectedRoute>} />
           <Route path="/buyer/quotations" element={<ProtectedRoute role="buyer"><RouteTransition><Quotations /></RouteTransition></ProtectedRoute>} />
           <Route path="/buyer/suppliers" element={<RouteTransition><Suppliers /></RouteTransition>} />

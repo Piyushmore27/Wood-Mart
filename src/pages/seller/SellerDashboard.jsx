@@ -33,19 +33,19 @@ export default function SellerDashboard() {
         <section className="seller-summary-grid seller-dashboard-animate">
           <article className="seller-summary-card">
             <div className="seller-summary-label"><i><WalletCards size={16} /></i><span>Total Balance</span></div>
-            <strong>Ã¢â€šÂ¹2.8L</strong>
+            <strong>2.8L</strong>
             <div className="seller-summary-change"><span className="positive"><ArrowUpRight size={12} />5.1%</span><small>from last month</small></div>
           </article>
           <article className="seller-summary-card">
             <div className="seller-summary-label"><i><IndianRupee size={16} /></i><span>Total Investment</span></div>
-            <strong>Ã¢â€šÂ¹64,000</strong>
+            <strong>64,000</strong>
             <div className="seller-summary-change"><span className="positive"><ArrowUpRight size={12} />5.1%</span><small>from last month</small></div>
           </article>
         </section>
 
         <article className="seller-summary-card seller-return-card seller-dashboard-animate">
           <div className="seller-summary-label"><i><Package size={16} /></i><span>Total Returns</span></div>
-          <strong>Ã¢â€šÂ¹12,300</strong>
+          <strong>12,300</strong>
           <div className="seller-summary-change"><span className="negative"><ArrowDownRight size={12} />15.5%</span><small>from last month</small></div>
         </article>
 
@@ -73,12 +73,12 @@ export default function SellerDashboard() {
           <div className="seller-goals-list">
             <article>
               <i><IndianRupee size={16} /></i>
-              <div><strong>Monthly Revenue</strong><span>Ã¢â€šÂ¹1,75,000 <small>/ Ã¢â€šÂ¹2,50,000</small></span></div>
+              <div><strong>Monthly Revenue</strong><span>1,75,000 <small>2,50,000</small></span></div>
               <b>65%</b>
             </article>
             <article>
               <i><Boxes size={16} /></i>
-              <div><strong>Inventory Target</strong><span>Ã¢â€šÂ¹6,50,000 <small>/ Ã¢â€šÂ¹12,00,000</small></span></div>
+              <div><strong>Inventory Target</strong><span>6,50,000 <small>12,00,000</small></span></div>
               <b>48%</b>
             </article>
             <article>
