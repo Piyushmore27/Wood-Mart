@@ -33,6 +33,7 @@ export default function SearchPage() {
   const [maxPrice, setMaxPrice] = useState('')
   const sheetRef = useRef(null)
   const backdropRef = useRef(null)
+  const closingRef = useRef(false)
   const { wishlist, toggleWishlist, toast, user } = useStore()
   const results = useMemo(() => {
     const list = products.filter((p) => (
@@ -67,8 +68,12 @@ export default function SearchPage() {
 
     const previousBodyOverflow = document.body.style.overflow
     const previousHtmlOverflow = document.documentElement.style.overflow
+    const previousBodyPaddingRight = document.body.style.paddingRight
+    const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth
     document.body.style.overflow = 'hidden'
     document.documentElement.style.overflow = 'hidden'
+    if (scrollbarWidth > 0) document.body.style.paddingRight = `${scrollbarWidth}px`
+    closingRef.current = false
 
     const handleEscape = (event) => {
       if (event.key === 'Escape') closeFilters()
@@ -76,6 +81,7 @@ export default function SearchPage() {
     document.addEventListener('keydown', handleEscape)
 
     if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      gsap.killTweensOf([backdropRef.current, sheetRef.current])
       gsap.fromTo(backdropRef.current, { opacity: 0 }, { opacity: 1, duration: 0.18, ease: 'power1.out' })
       gsap.fromTo(sheetRef.current, { y: 32, opacity: 0.98 }, { y: 0, opacity: 1, duration: 0.24, ease: 'power2.out' })
     }
@@ -83,6 +89,7 @@ export default function SearchPage() {
     return () => {
       document.body.style.overflow = previousBodyOverflow
       document.documentElement.style.overflow = previousHtmlOverflow
+      document.body.style.paddingRight = previousBodyPaddingRight
       document.removeEventListener('keydown', handleEscape)
     }
   }, [sheet])
@@ -100,10 +107,17 @@ export default function SearchPage() {
   }
 
   const closeFilters = () => {
+    if (closingRef.current) return
+    if (!sheetRef.current || !backdropRef.current) {
+      setSheet(false)
+      return
+    }
+    closingRef.current = true
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       setSheet(false)
       return
     }
+    gsap.killTweensOf([sheetRef.current, backdropRef.current])
     gsap.to(sheetRef.current, { y: 32, opacity: 0, duration: 0.18, ease: 'power1.in' })
     gsap.to(backdropRef.current, { opacity: 0, duration: 0.18, onComplete: () => setSheet(false) })
   }
