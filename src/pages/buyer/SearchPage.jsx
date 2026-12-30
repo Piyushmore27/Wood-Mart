@@ -77,7 +77,7 @@ export default function SearchPage() {
 
     if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       gsap.fromTo(backdropRef.current, { opacity: 0 }, { opacity: 1, duration: 0.18, ease: 'power1.out' })
-      gsap.set(sheetRef.current, { opacity: 1, y: 0 })
+      gsap.fromTo(sheetRef.current, { y: 32, opacity: 0.98 }, { y: 0, opacity: 1, duration: 0.24, ease: 'power2.out' })
     }
 
     return () => {
@@ -104,8 +104,8 @@ export default function SearchPage() {
       setSheet(false)
       return
     }
-    gsap.set(sheetRef.current, { opacity: 1, y: 0 })
-    gsap.to(backdropRef.current, { opacity: 0, duration: 0.22, onComplete: () => setSheet(false) })
+    gsap.to(sheetRef.current, { y: 32, opacity: 0, duration: 0.18, ease: 'power1.in' })
+    gsap.to(backdropRef.current, { opacity: 0, duration: 0.18, onComplete: () => setSheet(false) })
   }
 
   const applyFilters = () => {
@@ -365,18 +365,8 @@ export default function SearchPage() {
               </div>
               <div className="filter-section-title">Price range</div>
               <div className="filter-price-grid">
-                <div className="left">
-                  <label><span>Minimum</span><div><b>₹</b>
-                  <input type="number" min="0" placeholder="0" value={draftMinPrice} onChange={(e) => setDraftMinPrice(e.target.value)} /></div></label>
-                </div>
-                <div className="right">
-                  <label><span>Maximum</span><div><b>₹</b>
-                  <input type="number" min="0" placeholder="10000" value={draftMaxPrice} onChange={(e) => setDraftMaxPrice(e.target.value)} /></div></label>
-                </div>
-                {/* <label><span>Minimum</span><div><b>₹</b>
-                  <input type="number" min="0" placeholder="0" value={draftMinPrice} onChange={(e) => setDraftMinPrice(e.target.value)} /></div></label>
-                <label><span>Maximum</span><div><b>₹</b>
-                  <input type="number" min="0" placeholder="10000" value={draftMaxPrice} onChange={(e) => setDraftMaxPrice(e.target.value)} /></div></label> */}
+                <label><span>Minimum</span><div><b>₹</b><input type="number" min="0" placeholder="0" value={draftMinPrice} onChange={(e) => setDraftMinPrice(e.target.value)} /></div></label>
+                <label><span>Maximum</span><div><b>₹</b><input type="number" min="0" placeholder="10000" value={draftMaxPrice} onChange={(e) => setDraftMaxPrice(e.target.value)} /></div></label>
               </div>
               <div className="filter-section-title">Species & grade</div>
               <div className="filter-detail-grid">

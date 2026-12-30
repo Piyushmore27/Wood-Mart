@@ -117,11 +117,12 @@ export default function Auth() {
   }
 
   const continueToRole = () => setStep('role')
+  const goHome = () => navigate('/landing', { replace: true })
 
   if (step === 'seller-pending') {
     return (
       <div className="auth-page">
-        <header className="auth-header"><strong>Verification Pending</strong><span /></header>
+        <header className="auth-header"><button className="icon-btn" onClick={goHome}><ArrowLeft size={20} /></button><strong>Verification Pending</strong><span /></header>
         <section className="auth-content status-center">
           <ShieldCheck size={58} className="approved-icon" />
           <h1>Your seller account is under review</h1>
@@ -136,7 +137,7 @@ export default function Auth() {
   if (step === 'onboarding') {
     return (
       <div className="auth-page">
-        <header className="auth-header"><button className="icon-btn" onClick={() => navigate('/landing')}><ArrowLeft size={20} /></button><strong>Welcome</strong><span /></header>
+        <header className="auth-header"><button className="icon-btn" onClick={goHome}><ArrowLeft size={20} /></button><strong>Welcome</strong><span /></header>
         <section className="auth-content onboarding-content">
           <div className="eyebrow">WOOD MART</div>
           <h1>Buy quality wood. Sell with confidence.</h1>
@@ -151,7 +152,7 @@ export default function Auth() {
   if (step === 'forgot') {
     return (
       <div className="auth-page">
-        <header className="auth-header"><button className="icon-btn" onClick={() => setStep('auth')}><ArrowLeft size={20} /></button><strong>Account Recovery</strong><span /></header>
+        <header className="auth-header"><button className="icon-btn" onClick={goHome}><ArrowLeft size={20} /></button><strong>Account Recovery</strong><span /></header>
         <section className="auth-content">
           <div className="eyebrow">FORGOT PASSWORD</div>
           <h1>Recover your account</h1>
@@ -166,7 +167,7 @@ export default function Auth() {
   if (step === 'otp') {
     return (
       <div className="auth-page">
-        <header className="auth-header"><button className="icon-btn" onClick={() => setStep('forgot')}><ArrowLeft size={20} /></button><strong>Verify OTP</strong><span /></header>
+        <header className="auth-header"><button className="icon-btn" onClick={goHome}><ArrowLeft size={20} /></button><strong>Verify OTP</strong><span /></header>
         <section className="auth-content">
           <div className="eyebrow">ACCOUNT RECOVERY</div>
           <h1>Enter the 6-digit code</h1>
@@ -205,7 +206,7 @@ export default function Auth() {
   if (step === 'role') {
     return (
       <div className="auth-page">
-        <header className="auth-header"><button className="icon-btn" onClick={() => setStep(searchParams.get('onboarding') ? 'onboarding' : 'auth')}><ArrowLeft size={20} /></button><strong>WoodMart</strong><span /></header>
+        <header className="auth-header"><button className="icon-btn" onClick={goHome}><ArrowLeft size={20} /></button><strong>WoodMart</strong><span /></header>
         <section className="auth-content">
           <div className="eyebrow">GET STARTED</div>
           <h1>How will you use WoodMart?</h1>
@@ -222,7 +223,7 @@ export default function Auth() {
 
   return (
     <div className="auth-page">
-      <header className="auth-header"><button className="icon-btn" onClick={() => setStep('role')}><ArrowLeft size={20} /></button><strong>{role === 'seller' ? 'Seller Account' : 'Buyer Account'}</strong><span /></header>
+      <header className="auth-header"><button className="icon-btn" onClick={goHome}><ArrowLeft size={20} /></button><strong>{role === 'seller' ? 'Seller Account' : 'Buyer Account'}</strong><span /></header>
       <section className="auth-content">
         <div className="auth-tabs">
           <button className={mode !== 'register' ? 'active' : ''} onClick={() => setMode('login')}>Login</button>
