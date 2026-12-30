@@ -1200,8 +1200,8 @@
   overflow: hidden;
   overscroll-behavior: contain;
   border-radius: 22px;
-  transform: none;
-  translate: 0% 0%;
+  transform: none !important;
+  translate: 0% 0% !important;
   padding: 6px 16px 12px;
   background: #F8F7F3;
   opacity: 1;

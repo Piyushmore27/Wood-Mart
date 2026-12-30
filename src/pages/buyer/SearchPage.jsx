@@ -83,7 +83,16 @@ export default function SearchPage() {
     if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       gsap.killTweensOf([backdropRef.current, sheetRef.current])
       gsap.fromTo(backdropRef.current, { opacity: 0 }, { opacity: 1, duration: 0.18, ease: 'power1.out' })
-      gsap.fromTo(sheetRef.current, { y: 32, opacity: 0.98 }, { y: 0, opacity: 1, duration: 0.24, ease: 'power2.out' })
+      gsap.set(sheetRef.current, { x: 0, xPercent: 0, y: 32, opacity: 0.98 })
+      gsap.to(sheetRef.current, {
+        x: 0,
+        xPercent: 0,
+        y: 0,
+        opacity: 1,
+        duration: 0.24,
+        ease: 'power2.out',
+        onComplete: () => gsap.set(sheetRef.current, { clearProps: 'transform' }),
+      })
     }
 
     return () => {
@@ -118,7 +127,14 @@ export default function SearchPage() {
       return
     }
     gsap.killTweensOf([sheetRef.current, backdropRef.current])
-    gsap.to(sheetRef.current, { y: 32, opacity: 0, duration: 0.18, ease: 'power1.in' })
+    gsap.to(sheetRef.current, {
+      x: 0,
+      xPercent: 0,
+      y: 32,
+      opacity: 0,
+      duration: 0.18,
+      ease: 'power1.in',
+    })
     gsap.to(backdropRef.current, { opacity: 0, duration: 0.18, onComplete: () => setSheet(false) })
   }
 
