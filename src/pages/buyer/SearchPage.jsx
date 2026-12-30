@@ -83,10 +83,9 @@ export default function SearchPage() {
     if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       gsap.killTweensOf([backdropRef.current, sheetRef.current])
       gsap.fromTo(backdropRef.current, { opacity: 0 }, { opacity: 1, duration: 0.18, ease: 'power1.out' })
-      gsap.set(sheetRef.current, { x: 0, xPercent: 0, y: 32, opacity: 0.98 })
+      gsap.set(sheetRef.current, { x: 0, y: 32, opacity: 0.98 })
       gsap.to(sheetRef.current, {
         x: 0,
-        xPercent: 0,
         y: 0,
         opacity: 1,
         duration: 0.24,
@@ -129,7 +128,6 @@ export default function SearchPage() {
     gsap.killTweensOf([sheetRef.current, backdropRef.current])
     gsap.to(sheetRef.current, {
       x: 0,
-      xPercent: 0,
       y: 32,
       opacity: 0,
       duration: 0.18,
@@ -372,7 +370,7 @@ export default function SearchPage() {
           <button ref={backdropRef} className="sheet-backdrop" aria-label="Close" onClick={closeFilters} />
           <aside
             ref={sheetRef}
-            className="bottom-sheet product-filter-sheet"
+            className="product-filter-sheet"
             role="dialog"
             aria-modal="true"
             aria-labelledby="product-filter-title"
