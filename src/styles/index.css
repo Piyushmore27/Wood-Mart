@@ -1389,18 +1389,19 @@
     max-width: none;
   }
   .product-filter-sheet {
-    top: auto;
-    bottom: 0;
+    position: fixed;
+    top: 50%;
+    bottom: auto;
     left: 50%;
-    width: 100%;
-    max-width: 430px;
-    height: min(82dvh, 650px);
-    max-height: 82dvh;
-    translate: -50% 0;
-    border-radius: 22px 22px 0 0;
+    width: calc(100% - 32px);
+    max-width: 398px;
+    height: min(82dvh, 620px);
+    max-height: calc(100dvh - 32px);
+    translate: -50% -50%;
+    border-radius: 22px;
     border: 1px solid #EEE8DF;
-    border-bottom: 0;
     padding: 6px 16px calc(12px + env(safe-area-inset-bottom));
+    margin: 0;
   }
   .product-filter-sheet .sheet-grip {
     display: block;
