@@ -1,6 +1,14 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 
+export const normalizeRole = (role) => {
+  if (!role) return null
+  if (role === 'service-provider' || role === 'individual_service_provider') return 'service_provider'
+  if (role === 'logistics-provider' || role === 'logistics') return 'logistics_provider'
+  if (role === 'customer') return 'buyer'
+  return role
+}
+
 export const useStore = create(persist((set, get) => ({
   role: null,
   user: null,
@@ -58,17 +66,43 @@ export const useStore = create(persist((set, get) => ({
       address: 'Mumbai, Maharashtra',
     },
   ],
+  availabilitySlots: [
+    { id: 'slot-demo-1', providerId: 'sp9', date: '2026-12-31', start: '10:00', end: '11:00', status: 'Available', repeatWeekly: false },
+    { id: 'slot-demo-2', providerId: 'sp9', date: '2026-12-31', start: '14:00', end: '15:00', status: 'Available', repeatWeekly: false },
+  ],
+  serviceBookings: [],
+  shipments: [
+    {
+      id: 'SHP-1001', orderId: 'ORD-48271', role: 'In Transit', status: 'In Transit', items: 'Teak Wood Planks - 50 cu ft',
+      weight: '2500 kg', pickup: 'Greenleaf Timbers, Mumbai', drop: 'Rahul Mehta, Mumbai',
+      pickupDate: '2026-12-31', dropDate: '2027-01-02', charges: 18500, vehicle: 'MH-01-AB-4821',
+      driver: 'Amit Patil', company: 'SwiftWood Logistics', companyPhone: '+91 98765 43210',
+      position: [19.0760, 72.8777], progress: 55,
+    },
+  ],
+  vehicles: [
+    { id: 'veh-1', number: 'MH-01-AB-4821', driver: 'Amit Patil', status: 'Assigned', type: 'Truck 10T' },
+  ],
   inventory: [
     { id: 'i1', name: 'Teak Wood Planks', stock: 420, unit: 'cu ft', price: 1850, status: 'In stock' },
     { id: 'i2', name: 'Marine Plywood 710', stock: 80, unit: 'sheets', price: 168, status: 'Low stock' },
   ],
   toasts: [],
-  setRole: (role) => set({ role }),
+  notifications: [
+    { id: 'n1', title: 'New transport request', copy: 'A new shipment needs a quote.', time: '10 min ago', unread: true, path: '/logistics/requests', roles: ['logistics_provider', 'seller'] },
+    { id: 'n2', title: 'Order confirmed', copy: 'ORD-48271 is confirmed.', time: '35 min ago', unread: true, path: '/buyer/orders', roles: ['buyer', 'seller'] },
+    { id: 'n3', title: 'New booking request', copy: 'Rahul Mehta requested a service slot.', time: '1 hr ago', unread: true, path: '/provider/bookings', roles: ['service_provider'] },
+    { id: 'n4', title: 'Shipment update', copy: 'Your shipment is in transit.', time: '2 hr ago', unread: false, path: '/buyer/orders', roles: ['buyer', 'seller', 'logistics_provider'] },
+    { id: 'n5', title: 'New fleet assignment', copy: 'A shipment is ready for your driver.', time: '20 min ago', unread: true, path: '/logistics/shipments', roles: ['logistics_company', 'truck_driver'] },
+    { id: 'n6', title: 'Bulk order request', copy: 'A new production request needs a quotation.', time: '45 min ago', unread: true, path: '/manufacturer/orders', roles: ['manufacturer'] },
+    { id: 'n7', title: 'Team hiring request', copy: 'A client requested your team.', time: '1 hr ago', unread: true, path: '/contractor/requests', roles: ['contractor'] },
+  ],
+  setRole: (role) => set({ role: normalizeRole(role) }),
   setUser: (user) => set({ user }),
   setPendingAction: (action) => set({ pendingAction: action }),
   login: (mobile, role, details = {}) => set((state) => ({
     user: { name: details.name || (role === 'seller' ? state.sellerProfile.ownerName : state.buyerProfile.name), mobile, email: details.email || '', role },
-    role,
+    role: normalizeRole(role),
   })),
   updateBuyerProfile: (patch) => set((state) => ({
     buyerProfile: { ...state.buyerProfile, ...patch },
@@ -130,6 +164,31 @@ export const useStore = create(persist((set, get) => ({
     inventory: [{ id: `i${Date.now()}`, status: 'In stock', ...item }, ...state.inventory],
   })),
   setSellerType: (sellerType) => set({ sellerType }),
+  addAvailabilitySlot: (slot) => set((state) => ({
+    availabilitySlots: [...state.availabilitySlots, { id: `slot-${Date.now()}`, status: 'Available', repeatWeekly: false, ...slot }],
+  })),
+  updateAvailabilitySlot: (id, patch) => set((state) => ({
+    availabilitySlots: state.availabilitySlots.map((slot) => slot.id === id ? { ...slot, ...patch } : slot),
+  })),
+  deleteAvailabilitySlot: (id) => set((state) => ({
+    availabilitySlots: state.availabilitySlots.filter((slot) => slot.id !== id),
+  })),
+  holdServiceSlot: (slotId, booking) => set((state) => ({
+    availabilitySlots: state.availabilitySlots.map((slot) => slot.id === slotId ? { ...slot, status: 'Requested' } : slot),
+    serviceBookings: [{ id: `BK-${Date.now()}`, status: 'Requested', ...booking }, ...state.serviceBookings],
+  })),
+  updateServiceBooking: (id, patch) => set((state) => ({
+    serviceBookings: state.serviceBookings.map((booking) => booking.id === id ? { ...booking, ...patch } : booking),
+  })),
+  setSlotStatus: (slotId, status) => set((state) => ({
+    availabilitySlots: state.availabilitySlots.map((slot) => slot.id === slotId ? { ...slot, status } : slot),
+  })),
+  updateShipment: (id, patch) => set((state) => ({
+    shipments: state.shipments.map((shipment) => shipment.id === id ? { ...shipment, ...patch } : shipment),
+  })),
+  assignVehicle: (shipmentId, vehicleId) => set((state) => ({
+    shipments: state.shipments.map((shipment) => shipment.id === shipmentId ? { ...shipment, vehicleId, vehicle: state.vehicles.find((vehicle) => vehicle.id === vehicleId)?.number || shipment.vehicle } : shipment),
+  })),
   addServiceListing: (listing) => set((state) => ({
     serviceListings: [{
       id: `sl-${Date.now()}`,
@@ -150,4 +209,16 @@ export const useStore = create(persist((set, get) => ({
     toasts: [...state.toasts, { id: Date.now(), message, tone }],
   })),
   removeToast: (id) => set((state) => ({ toasts: state.toasts.filter((toast) => toast.id !== id) })),
-}), { name: 'woodmart-store' }))
+  markNotificationRead: (id) => set((state) => ({
+    notifications: state.notifications.map((item) => item.id === id ? { ...item, unread: false } : item),
+  })),
+  markAllNotificationsRead: () => set((state) => ({
+    notifications: state.notifications.map((item) => ({ ...item, unread: false })),
+  })),
+}), {
+  name: 'woodmart-store',
+  onRehydrateStorage: () => (state) => {
+    if (state?.role) state.role = normalizeRole(state.role)
+    if (state?.user?.role) state.user.role = normalizeRole(state.user.role)
+  },
+}))

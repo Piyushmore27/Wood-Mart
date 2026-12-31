@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { ArrowLeft, Camera, ChevronRight, Heart, HelpCircle, Languages, LogOut, MapPin, MessageCircle, PackageCheck, Pencil, ShieldCheck, ShoppingCart, Smartphone, Trash2 } from 'lucide-react'
+import { ArrowLeft, Calculator, Camera, ChevronRight, Heart, HelpCircle, Languages, LogOut, MapPin, MessageCircle, PackageCheck, Pencil, ShieldCheck, ShoppingCart, Smartphone, Trash2, Users } from 'lucide-react'
 import { useStore } from '../../store/useStore'
 
 export default function BuyerProfile() {
@@ -45,7 +45,7 @@ export default function BuyerProfile() {
 
   const signOut = () => {
     logout()
-    navigate('/landing')
+    navigate('/', { replace: true })
   }
 
   const subViews = {
@@ -112,6 +112,12 @@ export default function BuyerProfile() {
           <strong>{buyerProfile.name}</strong><span className="buyer-profile-email">{buyerProfile.email}</span>
           <div className="completion-wrap card-completion"><div><span>Profile</span><strong>{completion}%</strong></div><div className="completion-track"><i style={{ width: `${completion}%` }} /></div></div>
           <button className="buyer-edit-profile" onClick={openEdit}><Pencil size={14} /> Edit Profile</button>
+        </section>
+        <section className="buyer-setting-card">
+          <button onClick={() => navigate('/buyer/suppliers')}><i><Users size={17} /></i><span>Find suppliers</span><ChevronRight size={17} /></button>
+          <button onClick={() => navigate('/buyer/enquiries')}><i><MessageCircle size={17} /></i><span>My enquiries</span><ChevronRight size={17} /></button>
+          <button onClick={() => navigate('/buyer/quotations')}><i><Languages size={17} /></i><span>Compare quotes</span><ChevronRight size={17} /></button>
+          <button onClick={() => navigate('/buyer/calculator')}><i><Calculator size={17} /></i><span>Wood calculator</span><ChevronRight size={17} /></button>
         </section>
         <section className="buyer-setting-card">
           <button onClick={() => navigate('/buyer/orders')}><i><PackageCheck size={17} /></i><span>My Orders ({orders.length})</span><ChevronRight size={17} /></button>

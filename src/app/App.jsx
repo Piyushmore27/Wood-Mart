@@ -1,10 +1,11 @@
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import Splash from '../pages/common/Splash'
+import { useEffect, useState } from 'react'
 import Landing from '../pages/common/Landing'
 import Auth from '../pages/common/Auth'
 import AppShell from '../components/layout/AppShell'
-import { useStore } from '../store/useStore'
+import PublicShell from '../components/layout/PublicShell'
+import { normalizeRole, useStore } from '../store/useStore'
 import BuyerHome from '../pages/buyer/BuyerHome'
 import SearchPage from '../pages/buyer/SearchPage'
 import ProductDetail from '../pages/buyer/ProductDetail'
@@ -27,10 +28,21 @@ import ChatPage from '../pages/common/ChatPage'
 import ServiceCategory from '../pages/buyer/ServiceCategory'
 import ServiceDetail from '../pages/buyer/ServiceDetail'
 import ServiceEnquiry from '../pages/buyer/ServiceEnquiry'
+import Register from '../pages/common/Register'
+import Products from '../pages/common/Products'
+import Splash from '../pages/common/Splash'
+import ProviderPage from '../pages/provider/ProviderPage'
+import LogisticsPage from '../pages/logistics/LogisticsPage'
+import SellerWorkspace from '../pages/seller/SellerWorkspace'
+import TrackingPage from '../pages/common/TrackingPage'
+import Notifications from '../pages/common/Notifications'
+import RoleWorkspace from '../pages/common/RoleWorkspace'
+import DriverPage from '../pages/common/DriverPage'
 
 function ProtectedRoute({ role, children, allowPending = false }) {
   const { user, role: currentRole, sellerVerification } = useStore()
-  if (!user || currentRole !== role) return <Navigate to="/auth" replace />
+  const normalizedRole = normalizeRole(currentRole)
+  if (!user || (Array.isArray(role) ? !role.includes(normalizedRole) : normalizedRole !== role)) return <Navigate to="/" replace />
   if (role === 'seller' && !allowPending && sellerVerification !== 'Approved') {
     return <Navigate to="/auth?verification=pending" replace />
   }
@@ -54,12 +66,46 @@ function RouteTransition({ children }) {
 }
 
 export default function App() {
+  const [showSplash, setShowSplash] = useState(true)
+  const { user, role } = useStore()
+  const normalizedRole = normalizeRole(role)
+
+  useEffect(() => {
+    // The splash lives only at the App root, so route changes never remount it.
+  }, [])
+
+  if (showSplash) {
+    return (
+      <BrowserRouter>
+        <Splash onComplete={() => {
+          setShowSplash(false)
+          const destination = user && normalizedRole
+            ? normalizedRole === 'seller' ? '/seller'
+              : normalizedRole === 'service_provider' ? '/provider'
+              : normalizedRole === 'logistics_provider' ? '/logistics'
+              : normalizedRole === 'logistics_company' ? '/logistics'
+              : normalizedRole === 'truck_driver' ? '/driver'
+              : normalizedRole === 'manufacturer' ? '/manufacturer'
+              : normalizedRole === 'contractor' ? '/contractor'
+              : '/buyer'
+            : '/'
+          window.history.replaceState({}, '', destination)
+          window.dispatchEvent(new PopStateEvent('popstate'))
+        }} />
+      </BrowserRouter>
+    )
+  }
+
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/" element={<Splash />} />
-        <Route path="/landing" element={<Landing />} />
-        <Route path="/auth" element={<Auth />} />
+        <Route element={<PublicShell />}>
+          <Route path="/" element={<RouteTransition><Landing /></RouteTransition>} />
+          <Route path="/landing" element={<Navigate to="/" replace />} />
+          <Route path="/products" element={<RouteTransition><Products /></RouteTransition>} />
+          <Route path="/auth" element={<Auth />} />
+          <Route path="/register" element={<Register />} />
+        </Route>
         <Route element={<AppShell />}>
           <Route path="/buyer" element={<RouteTransition><BuyerHome /></RouteTransition>} />
           <Route path="/buyer/search" element={<RouteTransition><SearchPage /></RouteTransition>} />
@@ -72,10 +118,11 @@ export default function App() {
           <Route path="/buyer/services/:categoryId" element={<RouteTransition><ServiceCategory /></RouteTransition>} />
           <Route path="/buyer/services/provider/:providerId" element={<RouteTransition><ServiceDetail /></RouteTransition>} />
           <Route path="/buyer/services/enquiry/:providerId" element={<RouteTransition><ServiceEnquiry /></RouteTransition>} />
-          <Route path="/buyer/calculator" element={<ProtectedRoute role="buyer"><RouteTransition><Calculator /></RouteTransition></ProtectedRoute>} />
+          <Route path="/buyer/calculator" element={<RouteTransition><Calculator /></RouteTransition>} />
           <Route path="/buyer/profile" element={<ProtectedRoute role="buyer"><RouteTransition><BuyerProfile /></RouteTransition></ProtectedRoute>} />
           <Route path="/buyer/orders" element={<ProtectedRoute role="buyer"><RouteTransition><BuyerOrders /></RouteTransition></ProtectedRoute>} />
           <Route path="/chat" element={<RouteTransition><ChatPage /></RouteTransition>} />
+          <Route path="/notifications" element={<RouteTransition><Notifications /></RouteTransition>} />
 
           <Route path="/seller" element={<ProtectedRoute role="seller"><RouteTransition><SellerDashboard /></RouteTransition></ProtectedRoute>} />
           <Route path="/seller/inventory" element={<ProtectedRoute role="seller"><RouteTransition><Inventory /></RouteTransition></ProtectedRoute>} />
@@ -84,6 +131,38 @@ export default function App() {
           <Route path="/seller/analytics" element={<ProtectedRoute role="seller"><RouteTransition><SellerAnalytics /></RouteTransition></ProtectedRoute>} />
           <Route path="/seller/profile" element={<ProtectedRoute role="seller" allowPending><RouteTransition><SellerProfile /></RouteTransition></ProtectedRoute>} />
           <Route path="/seller/orders" element={<ProtectedRoute role="seller"><RouteTransition><SellerOrders /></RouteTransition></ProtectedRoute>} />
+          <Route path="/seller/clients" element={<ProtectedRoute role="seller"><RouteTransition><SellerWorkspace /></RouteTransition></ProtectedRoute>} />
+          <Route path="/seller/contacts" element={<ProtectedRoute role="seller"><RouteTransition><SellerWorkspace /></RouteTransition></ProtectedRoute>} />
+          <Route path="/seller/chat" element={<Navigate to="/seller/contacts" replace />} />
+          <Route path="/seller/logistics" element={<ProtectedRoute role="seller"><RouteTransition><SellerWorkspace /></RouteTransition></ProtectedRoute>} />
+          <Route path="/logistics" element={<ProtectedRoute role="logistics_provider"><RouteTransition><LogisticsPage /></RouteTransition></ProtectedRoute>} />
+          <Route path="/logistics/profile" element={<ProtectedRoute role={['logistics_provider','logistics_company']}><RouteTransition><LogisticsPage /></RouteTransition></ProtectedRoute>} />
+          <Route path="/logistics" element={<ProtectedRoute role={['logistics_provider','logistics_company']}><RouteTransition><LogisticsPage /></RouteTransition></ProtectedRoute>} />
+          <Route path="/logistics/requests" element={<ProtectedRoute role={['logistics_provider','logistics_company']}><RouteTransition><LogisticsPage /></RouteTransition></ProtectedRoute>} />
+          <Route path="/logistics/shipments" element={<ProtectedRoute role={['logistics_provider','logistics_company']}><RouteTransition><LogisticsPage /></RouteTransition></ProtectedRoute>} />
+          <Route path="/logistics/chat" element={<ProtectedRoute role={['logistics_provider','logistics_company']}><RouteTransition><LogisticsPage /></RouteTransition></ProtectedRoute>} />
+          <Route path="/driver" element={<ProtectedRoute role="truck_driver"><RouteTransition><DriverPage /></RouteTransition></ProtectedRoute>} />
+          <Route path="/driver/trips" element={<ProtectedRoute role="truck_driver"><RouteTransition><DriverPage /></RouteTransition></ProtectedRoute>} />
+          <Route path="/driver/map" element={<ProtectedRoute role="truck_driver"><RouteTransition><DriverPage /></RouteTransition></ProtectedRoute>} />
+          <Route path="/driver/chat" element={<ProtectedRoute role="truck_driver"><RouteTransition><DriverPage /></RouteTransition></ProtectedRoute>} />
+          <Route path="/driver/profile" element={<ProtectedRoute role="truck_driver"><RouteTransition><DriverPage /></RouteTransition></ProtectedRoute>} />
+          <Route path="/manufacturer" element={<ProtectedRoute role="manufacturer"><RouteTransition><RoleWorkspace /></RouteTransition></ProtectedRoute>} />
+          <Route path="/manufacturer/orders" element={<ProtectedRoute role="manufacturer"><RouteTransition><RoleWorkspace /></RouteTransition></ProtectedRoute>} />
+          <Route path="/manufacturer/catalogue" element={<ProtectedRoute role="manufacturer"><RouteTransition><RoleWorkspace /></RouteTransition></ProtectedRoute>} />
+          <Route path="/manufacturer/contacts" element={<ProtectedRoute role="manufacturer"><RouteTransition><RoleWorkspace /></RouteTransition></ProtectedRoute>} />
+          <Route path="/manufacturer/profile" element={<ProtectedRoute role="manufacturer"><RouteTransition><RoleWorkspace /></RouteTransition></ProtectedRoute>} />
+          <Route path="/contractor" element={<ProtectedRoute role="contractor"><RouteTransition><RoleWorkspace /></RouteTransition></ProtectedRoute>} />
+          <Route path="/contractor/requests" element={<ProtectedRoute role="contractor"><RouteTransition><RoleWorkspace /></RouteTransition></ProtectedRoute>} />
+          <Route path="/contractor/team" element={<ProtectedRoute role="contractor"><RouteTransition><RoleWorkspace /></RouteTransition></ProtectedRoute>} />
+          <Route path="/contractor/contacts" element={<ProtectedRoute role="contractor"><RouteTransition><RoleWorkspace /></RouteTransition></ProtectedRoute>} />
+          <Route path="/contractor/profile" element={<ProtectedRoute role="contractor"><RouteTransition><RoleWorkspace /></RouteTransition></ProtectedRoute>} />
+          <Route path="/tracking/:id" element={<RouteTransition><TrackingPage /></RouteTransition>} />
+          <Route path="/provider" element={<ProtectedRoute role="service_provider"><RouteTransition><ProviderPage /></RouteTransition></ProtectedRoute>} />
+          <Route path="/provider/services" element={<ProtectedRoute role="service_provider"><RouteTransition><ProviderPage /></RouteTransition></ProtectedRoute>} />
+          <Route path="/provider/bookings" element={<ProtectedRoute role="service_provider"><RouteTransition><ProviderPage /></RouteTransition></ProtectedRoute>} />
+          <Route path="/provider/chat" element={<ProtectedRoute role="service_provider"><RouteTransition><ProviderPage /></RouteTransition></ProtectedRoute>} />
+          <Route path="/provider/enquiries" element={<ProtectedRoute role="service_provider"><RouteTransition><ProviderPage /></RouteTransition></ProtectedRoute>} />
+          <Route path="/provider/profile" element={<ProtectedRoute role="service_provider"><RouteTransition><ProviderPage /></RouteTransition></ProtectedRoute>} />
         </Route>
         <Route path="*" element={<Navigate to="/landing" replace />} />
       </Routes>

@@ -59,7 +59,7 @@ export default function SellerProfile() {
 
   const signOut = () => {
     logout()
-    navigate('/landing')
+    navigate('/', { replace: true })
   }
 
   if (view === 'edit') {
@@ -131,6 +131,8 @@ export default function SellerProfile() {
           <button onClick={() => setView('notifications')}><Bell size={18} /><span>Notifications</span><ChevronRight size={17} /></button>
           <button onClick={() => navigate('/seller/orders')}><Truck size={18} /><span>Order Management</span><ChevronRight size={17} /></button>
           <button onClick={() => setView('edit')}><Settings size={18} /><span>Settings</span><ChevronRight size={17} /></button>
+          <button onClick={() => toast('Demo bank: HDFC Bank ·••• 4821')}><CreditCard size={18} /><span>Bank details</span><ChevronRight size={17} /></button>
+          <button onClick={() => toast('Password change link sent')}><Settings size={18} /><span>Change password</span><ChevronRight size={17} /></button>
           <button onClick={signOut} className="logout"><LogOut size={18} /><span>Logout</span><ChevronRight size={17} /></button>
         </div>
         <section className="profile-menu-list delete-account-card seller-delete">

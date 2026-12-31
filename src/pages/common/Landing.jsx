@@ -1,77 +1,73 @@
-import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { ChevronRight, Heart, Search, SlidersHorizontal, Store } from 'lucide-react'
+import { useState } from 'react'
+import { ChevronRight, Heart } from 'lucide-react'
 import gsap from 'gsap'
 import { useGSAP } from '@gsap/react'
 import Header from '../../components/layout/Header'
-import ProductImage from '../../components/shared/ProductImage'
-import ProductCarousel from '../../components/shared/ProductCarousel'
 import ToastHost from '../../components/shared/ToastHost'
-import { categories, products } from '../../data/mockData'
-import { useStore } from '../../store/useStore'
+import { serviceCategories } from '../../data/serviceData'
+import { products } from '../../data/mockData'
+import ProductCarousel from '../../components/shared/ProductCarousel'
 
 export default function Landing() {
   const navigate = useNavigate()
-  const { wishlist, toggleWishlist, toast, setRole, setUser } = useStore()
-  const [active, setActive] = useState('All')
-  const [loading, setLoading] = useState(true)
-  useEffect(() => {
-    const timer = setTimeout(() => setLoading(false), 550)
-    return () => clearTimeout(timer)
-  }, [])
+  const [view, setView] = useState('services')
+  const featuredServices = serviceCategories.filter((item) => item.featured)
+  const otherServices = serviceCategories.filter((item) => !item.featured)
+
   useGSAP(() => {
-    if (!loading && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      gsap.from('.product-card', { y: 18, opacity: 0, stagger: 0.07, duration: 0.45, ease: 'power2.out' })
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      gsap.from('.home-service-card', { y: 20, opacity: 0, stagger: 0.09, duration: 0.5, ease: 'power2.out' })
     }
-  }, [loading])
-  const filtered = useMemo(() => active === 'All' ? products : products.filter((p) => p.category.toLowerCase() === active.toLowerCase()), [active])
-  const requireSave = (product) => {
-    if (!useStore.getState().user) {
-      useStore.getState().setPendingAction({ path: '/buyer/wishlist' })
-      navigate('/auth')
-      return
-    }
-    toggleWishlist(product.id)
-    toast(wishlist.includes(product.id) ? 'Removed from saved items' : 'Saved to wishlist')
-  }
+  }, [])
+
+  const renderCard = (item) => (
+    <article className="home-service-card" key={item.id} style={{ '--service-image': `url("${item.image}")` }}>
+      <div className="home-service-card-overlay" />
+      <span className="home-service-icon">{item.icon}</span>
+      <div><h3>{item.name}</h3><p>{item.description}</p></div>
+      <button onClick={() => navigate(`/buyer/services/${item.id}`)}>{item.cta}<ChevronRight size={15} /></button>
+    </article>
+  )
+
   return (
     <div className="phone-page landing-page">
-      <Header subtitle="Connecting the Entire Wood Industry in One Place" search={() => navigate('/buyer/search')} />
+      <Header
+        subtitle="Connecting the Entire Wood Industry in One Place"
+        search={() => navigate('/buyer/search?tab=Services')}
+        searchPlaceholder="Search services..."
+      />
       <div className="landing-content">
-        <button className="role-switcher" onClick={() => navigate('/auth')}><span><Store size={16} /> <b>Buyer / Seller demo</b></span><ChevronRight size={16} /></button>
-        <section>
-          <div className="section-heading"><div><span>EXPLORE</span><h2>Wood categories</h2></div></div>
-          <div className="category-row">
-            <button className={active === 'All' ? 'category-chip active' : 'category-chip'} onClick={() => setActive('All')}><i></i><span>All</span></button>
-            {categories.map((category) => (
-              <button key={category.id} className={active === category.name ? 'category-chip active' : 'category-chip'} onClick={() => setActive(category.name)}><i>{category.icon}</i><span>{category.name}</span></button>
-            ))}
+        <button className="marketplace-view-toggle" onClick={() => setView((current) => current === 'services' ? 'products' : 'services')}>
+          {view === 'services' ? 'Explore Products' : 'Explore Services'}
+        </button>
+        {view === 'services' ? (
+        <section className="services-section">
+          <div className="section-heading services-heading-row">
+            <div><span>EXPERT HELP</span><h2>Our Services</h2></div>
           </div>
+          <div className="home-service-grid">{featuredServices.map(renderCard)}</div>
+          {otherServices.length > 0 && (
+            <>
+              <div className="section-heading"><div><span>MORE HELP</span><h2>Other Services</h2></div></div>
+              <div className="home-service-grid compact-services">{otherServices.map(renderCard)}</div>
+            </>
+          )}
         </section>
-        <section>
-          <div className="section-heading"><div><span>TRENDING NOW</span><h2>Popular materials</h2></div><button onClick={() => navigate('/buyer/search')}>View all <ChevronRight size={16} /></button></div>
-          {loading ? <div className="product-grid">{[1,2,3,4].map((n) => <div className="product-skeleton" key={n} />)}</div> :
+        ) : (
+          <section className="services-section">
+            <div className="section-heading services-heading-row"><div><span>MARKETPLACE</span><h2>Our Products</h2></div></div>
             <div className="product-grid">
-              {filtered.map((product) => (
+              {products.slice(0, 8).map((product) => (
                 <article className="product-card" key={product.id}>
-                  <button className="product-image-wrap" onClick={() => navigate(`/buyer/product/${product.id}`)}>
-                    <ProductCarousel
-                      images={product.images || [product.image]}
-                      alt={product.name}
-                    />
-                    {product.featured && <em>Featured</em>}
-                  </button>
-                  <button className={wishlist.includes(product.id) ? 'heart-btn active' : 'heart-btn'} aria-label="Save product" onClick={() => requireSave(product)}><Heart size={17} fill={wishlist.includes(product.id) ? 'currentColor' : 'none'} /></button>
-                  <button className="product-info" onClick={() => navigate(`/buyer/product/${product.id}`)}>
-                    <small>{product.category},{product.grade}</small>
-                    <strong>{product.name}</strong>
-                    <div><b>{product.price.toLocaleString('en-IN')}</b><span>/ {product.unit}</span></div>
-                    <p> {product.rating} {product.location}</p>
-                  </button>
+                  <button className="product-image-wrap" onClick={() => navigate(`/buyer/product/${product.id}`)}><ProductCarousel images={product.images || [product.image]} alt={product.name} /></button>
+                  <button className="heart-btn" aria-label="Save product"><Heart size={17} /></button>
+                  <button className="product-info" onClick={() => navigate(`/buyer/product/${product.id}`)}><small>{product.category}</small><strong>{product.name}</strong><div><b>₹{product.price.toLocaleString('en-IN')}</b><span>/ {product.unit}</span></div></button>
                 </article>
               ))}
-            </div>}
-        </section>
+            </div>
+          </section>
+        )}
       </div>
       <ToastHost />
     </div>

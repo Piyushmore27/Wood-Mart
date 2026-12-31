@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { CheckCircle2, Search, SlidersHorizontal, Star } from 'lucide-react'
 import Header from '../../components/layout/Header'
-import { serviceCategories, serviceProviders } from '../../data/mockData'
+import { serviceCategories, serviceProviders } from '../../data/serviceData'
 
 export default function ServiceCategory() {
   const navigate = useNavigate()
@@ -17,6 +17,7 @@ export default function ServiceCategory() {
 
   const providers = useMemo(() => serviceProviders.filter((provider) => (
     provider.categoryId === category.id
+    && provider.verified === true
     && (!query || `${provider.name} ${provider.location}`.toLowerCase().includes(query.toLowerCase()))
     && (city === 'All' || provider.city === city)
     && provider.rating >= Number(minRating)

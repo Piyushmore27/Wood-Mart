@@ -1,13 +1,22 @@
 import { useNavigate } from 'react-router-dom'
 import { useEffect, useRef } from 'react'
 import gsap from 'gsap'
-import { ArrowDownRight, ArrowUpRight, Bell, Menu, Plus, WalletCards, Package, IndianRupee, Boxes, ChevronRight } from 'lucide-react'
+import { ArrowDownRight, ArrowUpRight, Bell, Menu, Plus, WalletCards, Package, IndianRupee, Boxes, ChevronRight, Truck } from 'lucide-react'
 import { useStore } from '../../store/useStore'
+import { useState } from 'react'
+import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts'
 
 export default function SellerDashboard() {
   const navigate = useNavigate()
-  const { enquiries, inventory } = useStore()
+  const { enquiries, inventory, notifications } = useStore()
+  const unreadCount = notifications.filter((item) => item.unread && item.roles?.includes('seller')).length
   const pageRef = useRef(null)
+  const [salesFilter, setSalesFilter] = useState('Month')
+  const salesData = salesFilter === 'Week'
+    ? [{ name: 'Mon', sales: 12 }, { name: 'Tue', sales: 18 }, { name: 'Wed', sales: 15 }, { name: 'Thu', sales: 26 }, { name: 'Fri', sales: 31 }, { name: 'Sat', sales: 28 }, { name: 'Sun', sales: 36 }]
+    : salesFilter === 'Year'
+      ? [{ name: 'Jan', sales: 42 }, { name: 'Mar', sales: 58 }, { name: 'Jun', sales: 72 }, { name: 'Sep', sales: 68 }, { name: 'Dec', sales: 88 }]
+      : [{ name: 'W1', sales: 28 }, { name: 'W2', sales: 42 }, { name: 'W3', sales: 36 }, { name: 'W4', sales: 54 }]
 
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
@@ -23,9 +32,9 @@ export default function SellerDashboard() {
       <header className="seller-dashboard-header">
         <button aria-label="Open menu"><Menu size={20} /></button>
         <strong>Hello, Arjun</strong>
-        <button className="seller-notification" aria-label="Notifications" onClick={() => navigate('/seller/profile')}>
+        <button className="seller-notification" aria-label="Notifications" onClick={() => navigate('/notifications')}>
           <Bell size={19} />
-          <i />
+          {unreadCount > 0 && <b>{unreadCount}</b>}
         </button>
       </header>
 
@@ -48,6 +57,34 @@ export default function SellerDashboard() {
           <strong>12,300</strong>
           <div className="seller-summary-change"><span className="negative"><ArrowDownRight size={12} />15.5%</span><small>from last month</small></div>
         </article>
+
+        <section className="seller-metrics seller-dashboard-animate">
+          <article><span>Total sales</span><strong>₹2.8L</strong></article>
+          <article><span>Units sold</span><strong>420</strong></article>
+          <article><span>Orders</span><strong>{useStore.getState().orders.length}</strong></article>
+          <article><span>Pending enquiries</span><strong>{enquiries.length}</strong></article>
+        </section>
+
+        <button className="seller-logistics-card seller-dashboard-animate" onClick={() => navigate('/seller/logistics')}>
+          <i><Truck size={18} /></i>
+          <span><strong>Logistics</strong><small>Track shipments and logistics partners</small></span>
+          <ChevronRight size={17} />
+        </button>
+
+        <section className="seller-chart-card seller-dashboard-animate">
+          <div className="seller-section-heading">
+            <h2>Products sold</h2>
+            <div className="seller-chart-filter">
+              {['Week', 'Month', 'Year'].map((filter) => <button key={filter} className={salesFilter === filter ? 'active' : ''} onClick={() => setSalesFilter(filter)}>{filter}</button>)}
+            </div>
+          </div>
+          <ResponsiveContainer width="100%" height={180}>
+            <LineChart data={salesData}><XAxis dataKey="name" /><YAxis /><Tooltip /><Line type="monotone" dataKey="sales" stroke="#8C021C" strokeWidth={3} /></LineChart>
+          </ResponsiveContainer>
+          <div className="seller-top-products">
+            {inventory.slice(0, 3).map((item) => <article key={item.id}><strong>{item.name}</strong><span>{item.stock} stock · 84 sold</span></article>)}
+          </div>
+        </section>
 
         <section className="seller-allocation-card seller-dashboard-animate">
           <div className="seller-section-heading">

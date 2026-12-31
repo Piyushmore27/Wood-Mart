@@ -1,15 +1,17 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { Heart, Plus, Search, SlidersHorizontal, X } from 'lucide-react'
 import gsap from 'gsap'
 import ProductCarousel from '../../components/shared/ProductCarousel'
-import { categories, products, serviceCategories } from '../../data/mockData'
+import { categories, products } from '../../data/mockData'
+import { serviceCategories } from '../../data/serviceData'
 import { useStore } from '../../store/useStore'
 
 export default function SearchPage() {
   const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
   const [query, setQuery] = useState('')
-  const [marketplaceTab, setMarketplaceTab] = useState('Products')
+  const [marketplaceTab, setMarketplaceTab] = useState(searchParams.get('tab') === 'Services' ? 'Services' : 'Products')
   const [loading, setLoading] = useState(true)
   const [suggestionsOpen, setSuggestionsOpen] = useState(false)
   const [recentSearches, setRecentSearches] = useState(['Teak wood', 'Marine plywood', 'Oak door'])
