@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ArrowLeft, Calculator, Camera, ChevronRight, Heart, HelpCircle, Languages, LogOut, MapPin, MessageCircle, PackageCheck, Pencil, ShieldCheck, ShoppingCart, Smartphone, Trash2, Users } from 'lucide-react'
 import { useStore } from '../../store/useStore'
+import LanguageSelector from '../../components/shared/LanguageSelector'
 
 export default function BuyerProfile() {
   const navigate = useNavigate()
@@ -130,6 +131,7 @@ export default function BuyerProfile() {
           <button onClick={() => setView('mobile')}><i><Smartphone size={17} /></i><span>Change mobile number</span><ChevronRight size={17} /></button>
           <button onClick={() => setView('addresses')}><i><MapPin size={17} /></i><span>Manage addresses</span><ChevronRight size={17} /></button>
           <button onClick={() => setView('notifications')}><i><ShieldCheck size={17} /></i><span>Notification settings</span><ChevronRight size={17} /></button>
+          <LanguageSelector variant="buyer" />
           <button onClick={() => setView('help')}><i><HelpCircle size={17} /></i><span>Help & Support</span><ChevronRight size={17} /></button>
           <button onClick={() => setView('complaints')}><i><MessageCircle size={17} /></i><span>Complaints</span><ChevronRight size={17} /></button>
           <button onClick={() => setView('terms')}><i><Languages size={17} /></i><span>Terms & Privacy</span><ChevronRight size={17} /></button>

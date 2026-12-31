@@ -4,14 +4,24 @@ import gsap from 'gsap'
 import { ArrowDownRight, ArrowUpRight, Bell, Menu, Plus, WalletCards, Package, IndianRupee, Boxes, ChevronRight, Truck } from 'lucide-react'
 import { useStore } from '../../store/useStore'
 import { useState } from 'react'
-import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts'
+import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts'
+
+const PIE_COLORS = ['#8C021C', '#2E6F40', '#C87A2B', '#4A6FA5', '#8E6C88']
 
 export default function SellerDashboard() {
   const navigate = useNavigate()
-  const { enquiries, inventory, notifications } = useStore()
+  const { enquiries, inventory, notifications, orders } = useStore()
   const unreadCount = notifications.filter((item) => item.unread && item.roles?.includes('seller')).length
   const pageRef = useRef(null)
   const [salesFilter, setSalesFilter] = useState('Month')
+
+  const mostPurchasedData = [
+    { name: 'Teak Wood Planks', value: 185 + orders.filter((o) => o.product?.includes('Teak')).length * 15 },
+    { name: 'Marine Plywood 710', value: 120 + orders.filter((o) => o.product?.includes('Plywood')).length * 15 },
+    { name: 'Solid Oak Doors', value: 78 + orders.filter((o) => o.product?.includes('Oak')).length * 10 },
+    { name: 'Pinewood Crates', value: 52 },
+  ]
+  const totalPurchased = mostPurchasedData.reduce((sum, item) => sum + item.value, 0)
   const salesData = salesFilter === 'Week'
     ? [{ name: 'Mon', sales: 12 }, { name: 'Tue', sales: 18 }, { name: 'Wed', sales: 15 }, { name: 'Thu', sales: 26 }, { name: 'Fri', sales: 31 }, { name: 'Sat', sales: 28 }, { name: 'Sun', sales: 36 }]
     : salesFilter === 'Year'
@@ -83,6 +93,36 @@ export default function SellerDashboard() {
           </ResponsiveContainer>
           <div className="seller-top-products">
             {inventory.slice(0, 3).map((item) => <article key={item.id}><strong>{item.name}</strong><span>{item.stock} stock · 84 sold</span></article>)}
+          </div>
+        </section>
+
+        <section className="seller-chart-card seller-dashboard-animate">
+          <div className="seller-section-heading">
+            <h2>Most purchased products</h2>
+            <button type="button" onClick={() => navigate('/seller/analytics')}>Analytics</button>
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: '140px minmax(0, 1fr)', alignItems: 'center', gap: 10 }}>
+            <ResponsiveContainer width="100%" height={140}>
+              <PieChart>
+                <Pie data={mostPurchasedData} dataKey="value" nameKey="name" cx="50%" cy="50%" innerRadius={32} outerRadius={58} paddingAngle={2}>
+                  {mostPurchasedData.map((entry, idx) => (
+                    <Cell key={entry.name} fill={PIE_COLORS[idx % PIE_COLORS.length]} />
+                  ))}
+                </Pie>
+                <Tooltip />
+              </PieChart>
+            </ResponsiveContainer>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+              {mostPurchasedData.map((item, idx) => (
+                <div key={item.name} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6, fontSize: 10 }}>
+                  <span style={{ display: 'flex', alignItems: 'center', gap: 6, color: '#27231f', fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                    <i style={{ width: 8, height: 8, borderRadius: '50%', background: PIE_COLORS[idx % PIE_COLORS.length], flexShrink: 0 }} />
+                    {item.name}
+                  </span>
+                  <strong style={{ color: '#8C021C', flexShrink: 0 }}>{Math.round((item.value / totalPurchased) * 100)}%</strong>
+                </div>
+              ))}
+            </div>
           </div>
         </section>
 

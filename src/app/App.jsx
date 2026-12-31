@@ -38,11 +38,13 @@ import TrackingPage from '../pages/common/TrackingPage'
 import Notifications from '../pages/common/Notifications'
 import RoleWorkspace from '../pages/common/RoleWorkspace'
 import DriverPage from '../pages/common/DriverPage'
+import LanguageManager from '../components/shared/LanguageManager'
 
 function ProtectedRoute({ role, children, allowPending = false }) {
   const { user, role: currentRole, sellerVerification } = useStore()
   const normalizedRole = normalizeRole(currentRole)
-  if (!user || (Array.isArray(role) ? !role.includes(normalizedRole) : normalizedRole !== role)) return <Navigate to="/" replace />
+  if (!user) return <Navigate to="/auth" replace />
+  if (role && (Array.isArray(role) ? !role.includes(normalizedRole) : normalizedRole !== role)) return <Navigate to="/" replace />
   if (role === 'seller' && !allowPending && sellerVerification !== 'Approved') {
     return <Navigate to="/auth?verification=pending" replace />
   }
@@ -98,6 +100,7 @@ export default function App() {
 
   return (
     <BrowserRouter>
+      <LanguageManager />
       <Routes>
         <Route element={<PublicShell />}>
           <Route path="/" element={<RouteTransition><Landing /></RouteTransition>} />
@@ -111,7 +114,8 @@ export default function App() {
           <Route path="/buyer/search" element={<RouteTransition><SearchPage /></RouteTransition>} />
           <Route path="/buyer/product/:id" element={<RouteTransition><ProductDetail /></RouteTransition>} />
           <Route path="/buyer/wishlist" element={<ProtectedRoute role="buyer"><RouteTransition><Wishlist /></RouteTransition></ProtectedRoute>} />
-          <Route path="/buyer/cart" element={<ProtectedRoute role="buyer"><RouteTransition><Cart /></RouteTransition></ProtectedRoute>} />
+          <Route path="/cart" element={<ProtectedRoute><RouteTransition><Cart /></RouteTransition></ProtectedRoute>} />
+          <Route path="/buyer/cart" element={<ProtectedRoute><RouteTransition><Cart /></RouteTransition></ProtectedRoute>} />
           <Route path="/buyer/enquiries" element={<ProtectedRoute role="buyer"><RouteTransition><Enquiries /></RouteTransition></ProtectedRoute>} />
           <Route path="/buyer/quotations" element={<ProtectedRoute role="buyer"><RouteTransition><Quotations /></RouteTransition></ProtectedRoute>} />
           <Route path="/buyer/suppliers" element={<RouteTransition><Suppliers /></RouteTransition>} />
@@ -150,6 +154,8 @@ export default function App() {
           <Route path="/manufacturer" element={<ProtectedRoute role="manufacturer"><RouteTransition><RoleWorkspace /></RouteTransition></ProtectedRoute>} />
           <Route path="/manufacturer/orders" element={<ProtectedRoute role="manufacturer"><RouteTransition><RoleWorkspace /></RouteTransition></ProtectedRoute>} />
           <Route path="/manufacturer/catalogue" element={<ProtectedRoute role="manufacturer"><RouteTransition><RoleWorkspace /></RouteTransition></ProtectedRoute>} />
+          <Route path="/manufacturer/tenders" element={<ProtectedRoute role="manufacturer"><RouteTransition><RoleWorkspace /></RouteTransition></ProtectedRoute>} />
+          <Route path="/manufacturer/quotations" element={<ProtectedRoute role="manufacturer"><RouteTransition><RoleWorkspace /></RouteTransition></ProtectedRoute>} />
           <Route path="/manufacturer/contacts" element={<ProtectedRoute role="manufacturer"><RouteTransition><RoleWorkspace /></RouteTransition></ProtectedRoute>} />
           <Route path="/manufacturer/profile" element={<ProtectedRoute role="manufacturer"><RouteTransition><RoleWorkspace /></RouteTransition></ProtectedRoute>} />
           <Route path="/contractor" element={<ProtectedRoute role="contractor"><RouteTransition><RoleWorkspace /></RouteTransition></ProtectedRoute>} />

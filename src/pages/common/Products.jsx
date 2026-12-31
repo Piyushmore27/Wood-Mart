@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { ChevronRight, Heart } from 'lucide-react'
+import { ChevronRight, Heart, ShoppingBag } from 'lucide-react'
 import Header from '../../components/layout/Header'
 import ProductCarousel from '../../components/shared/ProductCarousel'
 import ToastHost from '../../components/shared/ToastHost'
@@ -10,7 +10,7 @@ import ExploreButtons from '../../components/shared/ExploreButtons'
 
 export default function Products() {
   const navigate = useNavigate()
-  const { user, wishlist, toggleWishlist, setPendingAction, toast } = useStore()
+  const { user, wishlist, toggleWishlist, addToCart, setPendingAction, toast } = useStore()
   const [active, setActive] = useState('All')
   const filtered = useMemo(
     () => active === 'All' ? products : products.filter((product) => product.category.toLowerCase() === active.toLowerCase()),
@@ -27,6 +27,25 @@ export default function Products() {
     toast(wishlist.includes(product.id) ? 'Removed from saved items' : 'Saved to wishlist')
   }
 
+  const handleAddToCart = (product) => {
+    if (!user) {
+      setPendingAction({ path: '/cart' })
+      navigate('/auth')
+      return
+    }
+    const qty = Math.max(1, Number(product.moq) || 1)
+    addToCart({
+      productId: product.id,
+      name: product.name,
+      image: product.image,
+      price: Number(product.price),
+      unit: product.unit,
+      quantity: qty,
+      supplier: product.supplier,
+    })
+    toast(`${product.name} added to cart`)
+  }
+
   return (
     <div className="phone-page products-page">
       <Header
@@ -35,7 +54,7 @@ export default function Products() {
         searchPlaceholder="Search wood, plywood, doors..."
       />
       <div className="landing-content">
-        <ExploreButtons />
+        {/* <ExploreButtons /> */}
         <section>
           <div className="section-heading services-heading-row">
             <div><span>EXPLORE</span><h2>Our Products</h2></div>
@@ -70,6 +89,9 @@ export default function Products() {
                   <strong>{product.name}</strong>
                   <div><b>{product.price.toLocaleString('en-IN')}</b><span>/ {product.unit}</span></div>
                   <p>{product.rating} {product.location}</p>
+                </button>
+                <button type="button" className="product-card-cart" onClick={() => handleAddToCart(product)}>
+                  <ShoppingBag size={13} /> Add to Cart
                 </button>
               </article>
             ))}

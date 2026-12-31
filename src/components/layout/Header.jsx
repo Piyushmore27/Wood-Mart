@@ -24,6 +24,14 @@ export default function Header({ title, subtitle, back, search, searchPlaceholde
       return
     }
     if (location.pathname === '/notifications') {
+      if (location.state?.from && location.state.from !== '/notifications') {
+        navigate(location.state.from, { replace: true })
+        return
+      }
+      if (window.history.length > 1) {
+        navigate(-1)
+        return
+      }
       navigate(roleHome, { replace: true })
       return
     }
@@ -43,7 +51,7 @@ export default function Header({ title, subtitle, back, search, searchPlaceholde
         </div>
         {notification ? (
           user ? (
-            <button className="icon-btn account-btn notification-bell" aria-label="Notifications" onClick={() => navigate('/notifications')}>
+            <button className="icon-btn account-btn notification-bell" aria-label="Notifications" onClick={() => navigate('/notifications', { state: { from: `${location.pathname}${location.search}` } })}>
               <Bell size={20} />
               {unreadCount > 0 && <b>{unreadCount}</b>}
             </button>

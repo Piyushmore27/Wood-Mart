@@ -1,5 +1,5 @@
 import { useLocation, useNavigate } from 'react-router-dom'
-import { BarChart3, CalendarDays, Camera, CheckCircle2, FileText, IndianRupee, MapPin, Navigation, Package, Phone, Send, ShieldCheck, Star, Truck, UserRound, XCircle } from 'lucide-react'
+import { BarChart3, CalendarDays, Camera, CheckCircle2, FileText, IndianRupee, MapPin, Navigation, Package, Phone, Send, ShieldCheck, ShoppingCart, Star, Truck, UserRound, XCircle } from 'lucide-react'
 import Header from '../../components/layout/Header'
 import { useStore } from '../../store/useStore'
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts'
@@ -7,6 +7,7 @@ import ExploreButtons from '../../components/shared/ExploreButtons'
 import { useEffect, useState } from 'react'
 import { MapContainer, Marker, TileLayer, Popup } from 'react-leaflet'
 import 'leaflet/dist/leaflet.css'
+import LanguageSelector from '../../components/shared/LanguageSelector'
 
 const NEARBY_TENDERS = [
   {
@@ -61,7 +62,7 @@ export default function LogisticsPage() {
   const location = useLocation()
   const navigate = useNavigate()
   const view = location.pathname.split('/').pop()
-  const { shipments, vehicles, assignVehicle, updateShipment, logisticsQuotations, sendLogisticsQuotation, toast, logout } = useStore()
+  const { shipments, vehicles, assignVehicle, updateShipment, logisticsQuotations, sendLogisticsQuotation, cart, toast, logout } = useStore()
   const [driver, setDriver] = useState(null)
   const [editingProfile, setEditingProfile] = useState(false)
   const [companyProfile, setCompanyProfile] = useState({
@@ -154,6 +155,8 @@ export default function LogisticsPage() {
                 <button type="button"><i><MapPin size={17} /></i><span><strong>Service area</strong><small>{companyProfile.serviceArea}</small></span></button>
                 <button type="button"><i><Phone size={17} /></i><span><strong>Dispatch phone</strong><small>{companyProfile.phone}</small></span></button>
                 <button type="button"><i><BarChart3 size={17} /></i><span><strong>GST & Documents</strong><small>{companyProfile.gst} · RC, GST and insurance verified</small></span></button>
+                <button type="button" onClick={() => navigate('/cart')}><i><ShoppingCart size={17} /></i><span><strong>My Cart ({cart.length})</strong><small>View saved products & checkout</small></span></button>
+                <LanguageSelector variant="logistics" />
               </section>
               <div className="profile-action-row">
                 <button type="button" onClick={() => setEditingProfile(true)}>Edit profile</button>

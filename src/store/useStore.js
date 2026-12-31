@@ -1,6 +1,44 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 
+const DEFAULT_NOTIFICATIONS = [
+  // Buyer
+  { id: 'n-b1', type: 'order', title: 'Order confirmed', copy: 'ORD-48271 (Teak Wood Planks) is confirmed and being prepared.', time: '15 min ago', unread: true, path: '/buyer/orders', roles: ['buyer'] },
+  { id: 'n-b2', type: 'quote', title: 'New quotation received', copy: 'Greenleaf Timbers sent a quote of ₹1,770/cu ft for your enquiry.', time: '45 min ago', unread: true, path: '/buyer/quotations', roles: ['buyer'] },
+  { id: 'n-b3', type: 'trip', title: 'Shipment in transit', copy: 'Your order ORD-48271 is on the way via SwiftWood Logistics.', time: '2 hr ago', unread: false, path: '/buyer/orders', roles: ['buyer'] },
+
+  // Seller
+  { id: 'n-s1', type: 'quote', title: 'New buyer enquiry', copy: 'Rahul Mehta requested 50 cu ft of Teak Wood Planks.', time: '10 min ago', unread: true, path: '/seller/enquiries', roles: ['seller'] },
+  { id: 'n-s2', type: 'order', title: 'Quotation accepted', copy: 'Apex Interiors accepted your Marine Plywood quotation.', time: '35 min ago', unread: true, path: '/seller/quotations', roles: ['seller'] },
+  { id: 'n-s3', type: 'trip', title: 'Pickup scheduled', copy: 'SwiftWood Logistics assigned MH-01-AB-4821 for ORD-48271.', time: '2 hr ago', unread: false, path: '/seller/orders', roles: ['seller'] },
+
+  // Service Provider
+  { id: 'n-sp1', type: 'booking', title: 'New booking request', copy: 'Rahul Mehta requested a Carpenter visit slot for 2 Jan.', time: '12 min ago', unread: true, path: '/provider/bookings', roles: ['service_provider'] },
+  { id: 'n-sp2', type: 'chat', title: 'Customer enquiry', copy: 'Apex Interiors asked for custom woodwork quotation.', time: '1 hr ago', unread: true, path: '/provider/enquiries', roles: ['service_provider'] },
+  { id: 'n-sp3', type: 'system', title: 'Listing active', copy: 'Your Home Visit Carpenter listing is live in Mumbai.', time: 'Yesterday', unread: false, path: '/provider/services', roles: ['service_provider'] },
+
+  // Logistics Company & Logistics Provider
+  { id: 'n-l1', type: 'trip', title: 'New nearby tender', copy: 'Teak Wood Planks Haulage (Bhiwandi → Andheri) is open for quotes.', time: '10 min ago', unread: true, path: '/logistics/tenders', roles: ['logistics_company', 'logistics_provider'] },
+  { id: 'n-l2', type: 'quote', title: 'Quotation viewed', copy: 'Shree Plywood Hub viewed your quotation LQT-2038 (₹24,000).', time: '25 min ago', unread: true, path: '/logistics/quotations', roles: ['logistics_company', 'logistics_provider'] },
+  { id: 'n-l3', type: 'order', title: 'New transport request', copy: 'ORD-48271 needs fleet confirmation and dispatch.', time: '1 hr ago', unread: true, path: '/logistics/requests', roles: ['logistics_company', 'logistics_provider'] },
+  { id: 'n-l4', type: 'trip', title: 'Shipment update', copy: 'Amit Patil (MH-01-AB-4821) is en route on ORD-48271.', time: '3 hr ago', unread: false, path: '/logistics/shipments', roles: ['logistics_company', 'logistics_provider'] },
+
+  // Truck Driver
+  { id: 'n-d1', type: 'trip', title: 'New trip request', copy: 'Bhiwandi → Andheri East · Teak Planks 4.5T · Payout ₹6,400.', time: '8 min ago', unread: true, path: '/driver', roles: ['truck_driver'] },
+  { id: 'n-d2', type: 'trip', title: 'Route updated', copy: 'Navigation ready for Mumbai → Pune (ORD-48271).', time: '40 min ago', unread: true, path: '/driver/map', roles: ['truck_driver'] },
+  { id: 'n-d3', type: 'chat', title: 'Message from Fleet Manager', copy: 'Rajesh Deshmukh: Pickup gate pass is ready at Bhiwandi.', time: '2 hr ago', unread: false, path: '/driver/chat', roles: ['truck_driver'] },
+
+  // Manufacturer
+  { id: 'n-m1', type: 'order', title: 'Bulk order request', copy: 'A new production request for 120 modular door units needs a quote.', time: '20 min ago', unread: true, path: '/manufacturer/orders', roles: ['manufacturer'] },
+  { id: 'n-m2', type: 'quote', title: 'Sample approved', copy: 'Greenleaf Timbers approved your Marine Veneer sample.', time: '1 hr ago', unread: true, path: '/manufacturer/catalogue', roles: ['manufacturer'] },
+  { id: 'n-m3', type: 'chat', title: 'Client message', copy: 'Apex Interiors asked about batch dispatch timeline.', time: '3 hr ago', unread: false, path: '/manufacturer/contacts', roles: ['manufacturer'] },
+
+  // Contractor
+  { id: 'n-c1', type: 'booking', title: 'Team hiring request', copy: 'A client requested your carpentry & polishing team for Bandra site.', time: '15 min ago', unread: true, path: '/contractor/requests', roles: ['contractor'] },
+  { id: 'n-c2', type: 'chat', title: 'Team group message', copy: 'Sunil Polisher: Need 2 more tins of melamine polish by afternoon.', time: '45 min ago', unread: true, path: '/contractor/team', roles: ['contractor'] },
+  { id: 'n-c3', type: 'system', title: 'Project milestone', copy: 'Living room primer coat completed by Vikram Painter.', time: '2 hr ago', unread: false, path: '/contractor', roles: ['contractor'] },
+]
+
 export const normalizeRole = (role) => {
   if (!role) return null
   if (role === 'service-provider' || role === 'individual_service_provider') return 'service_provider'
@@ -10,6 +48,8 @@ export const normalizeRole = (role) => {
 }
 
 export const useStore = create(persist((set, get) => ({
+  language: 'en',
+  setLanguage: (language) => set({ language }),
   role: null,
   user: null,
   buyerProfile: {
@@ -60,6 +100,13 @@ export const useStore = create(persist((set, get) => ({
     { id: 'LQT-2025', tenderTitle: 'Pinewood Crate Load', client: 'Bharat Timber Co.', route: 'Vashi → Surat', material: 'Pinewood Planks · 8T', amount: 36000, deliveryDays: '2-3 days', terms: '50% advance', status: 'Rejected', createdAt: '2026-12-24' },
     { id: 'LQT-2019', tenderTitle: 'Veneer Sheets Freight', client: 'Royal Woodcraft', route: 'Kalyan → Nashik', material: 'Veneer Sheets · 3T', amount: 19500, deliveryDays: '2 days', terms: 'Standard freight terms', status: 'Expired', createdAt: '2026-12-18' },
   ],
+  manufacturerQuotations: [
+    { id: 'MQT-3041', tenderTitle: 'Modular Flush Doors Batch', client: 'Apex Interiors', location: 'Lower Parel, Mumbai', spec: 'Teak Veneer Flush Doors · 120 units', amount: 384000, timeline: '10-12 days', terms: '40% advance, 60% on dispatch', status: 'Sent', createdAt: '2026-12-30' },
+    { id: 'MQT-3038', tenderTitle: 'Office Workstation Panels', client: 'Greenleaf Commercial', location: 'Andheri East, Mumbai', spec: 'Marine Ply Laminated · 85 sets', amount: 272000, timeline: '14 days', terms: '50% advance, balance on delivery', status: 'Viewed', createdAt: '2026-12-29' },
+    { id: 'MQT-3032', tenderTitle: 'Custom Solid Oak Frames', client: 'Royal Woodcraft', location: 'Bandra West, Mumbai', spec: 'Seasoned Oak Door Frames · 45 units', amount: 198000, timeline: '7-9 days', terms: '50% advance', status: 'Accepted', createdAt: '2026-12-26' },
+    { id: 'MQT-3025', tenderTitle: 'Hotel Wardrobe Carcasses', client: 'Horizon Hospitality', location: 'Vashi, Navi Mumbai', spec: 'BWR Plywood · 60 units', amount: 420000, timeline: '18 days', terms: '30% advance, 70% Net 15', status: 'Rejected', createdAt: '2026-12-22' },
+    { id: 'MQT-3019', tenderTitle: 'Acoustic Wall Slats', client: 'Studio Nine', location: 'Thane West', spec: 'Ash Wood Slats · 500 sq ft', amount: 115000, timeline: '8 days', terms: 'Standard workshop terms', status: 'Expired', createdAt: '2026-12-15' },
+  ],
   orders: [
     {
       id: 'ORD-48271',
@@ -95,15 +142,7 @@ export const useStore = create(persist((set, get) => ({
     { id: 'i2', name: 'Marine Plywood 710', stock: 80, unit: 'sheets', price: 168, status: 'Low stock' },
   ],
   toasts: [],
-  notifications: [
-    { id: 'n1', title: 'New transport request', copy: 'A new shipment needs a quote.', time: '10 min ago', unread: true, path: '/logistics/requests', roles: ['logistics_provider', 'seller'] },
-    { id: 'n2', title: 'Order confirmed', copy: 'ORD-48271 is confirmed.', time: '35 min ago', unread: true, path: '/buyer/orders', roles: ['buyer', 'seller'] },
-    { id: 'n3', title: 'New booking request', copy: 'Rahul Mehta requested a service slot.', time: '1 hr ago', unread: true, path: '/provider/bookings', roles: ['service_provider'] },
-    { id: 'n4', title: 'Shipment update', copy: 'Your shipment is in transit.', time: '2 hr ago', unread: false, path: '/buyer/orders', roles: ['buyer', 'seller', 'logistics_provider'] },
-    { id: 'n5', title: 'New fleet assignment', copy: 'A shipment is ready for your driver.', time: '20 min ago', unread: true, path: '/logistics/shipments', roles: ['logistics_company', 'truck_driver'] },
-    { id: 'n6', title: 'Bulk order request', copy: 'A new production request needs a quotation.', time: '45 min ago', unread: true, path: '/manufacturer/orders', roles: ['manufacturer'] },
-    { id: 'n7', title: 'Team hiring request', copy: 'A client requested your team.', time: '1 hr ago', unread: true, path: '/contractor/requests', roles: ['contractor'] },
-  ],
+  notifications: DEFAULT_NOTIFICATIONS,
   setRole: (role) => set({ role: normalizeRole(role) }),
   setUser: (user) => set({ user }),
   setPendingAction: (action) => set({ pendingAction: action }),
@@ -158,6 +197,14 @@ export const useStore = create(persist((set, get) => ({
   })),
   updateLogisticsQuotation: (id, patch) => set((state) => ({
     logisticsQuotations: state.logisticsQuotations.map((q) => q.id === id ? { ...q, ...patch } : q),
+  })),
+  sendManufacturerQuotation: (quotation) => set((state) => ({
+    manufacturerQuotations: [{
+      id: `MQT-${String(Date.now()).slice(-4)}`,
+      status: 'Sent',
+      createdAt: new Date().toISOString().slice(0, 10),
+      ...quotation,
+    }, ...state.manufacturerQuotations],
   })),
   createOrder: (order) => set((state) => ({
     orders: [{
@@ -238,5 +285,13 @@ export const useStore = create(persist((set, get) => ({
   onRehydrateStorage: () => (state) => {
     if (state?.role) state.role = normalizeRole(state.role)
     if (state?.user?.role) state.user.role = normalizeRole(state.user.role)
+    if (state) {
+      const existing = Array.isArray(state.notifications) ? state.notifications : []
+      const existingIds = new Set(existing.map((item) => item.id))
+      const missing = DEFAULT_NOTIFICATIONS.filter((item) => !existingIds.has(item.id))
+      if (missing.length) {
+        state.notifications = [...existing.filter((item) => item.id.startsWith('n-')), ...missing]
+      }
+    }
   },
 }))

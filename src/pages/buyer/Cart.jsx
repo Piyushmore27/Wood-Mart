@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { ArrowLeft, Minus, Plus, ShoppingBag, Trash2 } from 'lucide-react'
+import { ChevronLeft, Minus, MoreHorizontal, Plus, ShoppingBag, Trash2 } from 'lucide-react'
 import { useStore } from '../../store/useStore'
 
 export default function Cart() {
@@ -14,6 +14,7 @@ export default function Cart() {
     toast,
   } = useStore()
   const [address, setAddress] = useState('Mumbai, Maharashtra')
+  const [menuOpen, setMenuOpen] = useState(false)
 
   const totals = useMemo(() => {
     const subtotal = cart.reduce((sum, item) => sum + Number(item.price) * Number(item.quantity), 0)
@@ -47,11 +48,21 @@ export default function Cart() {
   return (
     <div className="phone-page buyer-cart-page">
       <header className="buyer-cart-header">
-        <button type="button" onClick={() => navigate(-1)} aria-label="Back"><ArrowLeft size={20} /></button>
+        <button type="button" onClick={() => navigate(-1)} aria-label="Back"><ChevronLeft size={20} /></button>
         <h1>Cart</h1>
-        {cart.length ? (
-          <button type="button" className="cart-clear" onClick={clearCart}><Trash2 size={17} /></button>
-        ) : <span />}
+        <div className="cart-header-menu-wrap">
+          <button type="button" onClick={() => setMenuOpen((open) => !open)} aria-label="Cart options">
+            <MoreHorizontal size={19} />
+          </button>
+          {menuOpen && (
+            <div className="cart-header-dropdown">
+              <button type="button" onClick={() => { setMenuOpen(false); navigate('/products') }}>Add more items</button>
+              {cart.length > 0 && (
+                <button type="button" className="danger" onClick={() => { clearCart(); setMenuOpen(false); toast('Cart cleared') }}>Clear cart</button>
+              )}
+            </div>
+          )}
+        </div>
       </header>
 
       {cart.length ? (
@@ -68,13 +79,13 @@ export default function Cart() {
                       <strong>{item.name}</strong>
                     </button>
                     <button type="button" className="cart-remove" onClick={() => removeFromCart(item.productId)} aria-label={`Remove ${item.name}`}>
-                      <Trash2 size={15} />
+                      <Trash2 size={14} />
                     </button>
                   </div>
                   <span>{item.supplier}</span>
                   <b>₹{Number(item.price).toLocaleString('en-IN')} <small>/ {item.unit}</small></b>
                   <div className="cart-quantity">
-                    <button type="button" onClick={() => changeQuantity(item, Number(item.quantity) - 1)} aria-label="Decrease quantity"><Minus size={15} /></button>
+                    <button type="button" onClick={() => changeQuantity(item, Number(item.quantity) - 1)} aria-label="Decrease quantity"><Minus size={13} /></button>
                     <input
                       type="number"
                       inputMode="numeric"
@@ -83,7 +94,7 @@ export default function Cart() {
                       onChange={(event) => changeQuantity(item, event.target.value)}
                       aria-label={`Quantity for ${item.name}`}
                     />
-                    <button type="button" className="plus" onClick={() => changeQuantity(item, Number(item.quantity) + 1)} aria-label="Increase quantity"><Plus size={15} /></button>
+                    <button type="button" className="plus" onClick={() => changeQuantity(item, Number(item.quantity) + 1)} aria-label="Increase quantity"><Plus size={13} /></button>
                   </div>
                 </div>
               </article>
@@ -96,7 +107,7 @@ export default function Cart() {
           </label>
 
           <section className="cart-summary">
-            <div><span>Subtotal</span><strong>₹{totals.subtotal.toLocaleString('en-IN')}</strong></div>
+            <div><span>Sub total</span><strong>₹{totals.subtotal.toLocaleString('en-IN')}</strong></div>
             <div><span>Shipping & tax</span><strong>₹{totals.shipping.toLocaleString('en-IN')}</strong></div>
             <div className="cart-total"><span>Total</span><strong>₹{totals.total.toLocaleString('en-IN')}</strong></div>
           </section>
@@ -108,7 +119,7 @@ export default function Cart() {
           <div><ShoppingBag size={30} /></div>
           <h2>Your cart is empty</h2>
           <p>Add products to review quantities and checkout later.</p>
-          <button type="button" onClick={() => navigate('/buyer/search')}>Browse Products</button>
+          <button type="button" onClick={() => navigate('/products')}>Browse Products</button>
         </main>
       )}
     </div>

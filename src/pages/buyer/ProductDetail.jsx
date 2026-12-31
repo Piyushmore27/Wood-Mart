@@ -97,6 +97,11 @@ export default function ProductDetail() {
   }
 
   const addCart = () => {
+    if (!user) {
+      setPendingAction({ path: '/cart' })
+      navigate('/auth')
+      return
+    }
     addToCart({
       productId: product.id,
       name: product.name,
@@ -190,6 +195,17 @@ export default function ProductDetail() {
           <div className="price-bottom">
             <div><span>Minimum order</span><strong>{moq} {product.unit}</strong></div>
             <div><span>Available stock</span><strong>{stock} {product.unit}</strong></div>
+          </div>
+          <div className="price-divider" />
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+            <div className="cart-quantity" style={{ marginTop: 0 }}>
+              <button type="button" onClick={() => changeQuantity(quantity - 1)} aria-label="Decrease quantity"><Minus size={13} /></button>
+              <input type="number" inputMode="numeric" min={moq} max={stock} value={quantity} onChange={(e) => changeQuantity(e.target.value)} aria-label="Quantity" />
+              <button type="button" className="plus" onClick={() => changeQuantity(quantity + 1)} aria-label="Increase quantity"><Plus size={13} /></button>
+            </div>
+            <button type="button" className="btn btn-primary" style={{ flex: 1, height: 42, borderRadius: 999, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, fontSize: 12, fontWeight: 800 }} onClick={addCart}>
+              <ShoppingBag size={16} /> Add to Cart
+            </button>
           </div>
         </section>
 

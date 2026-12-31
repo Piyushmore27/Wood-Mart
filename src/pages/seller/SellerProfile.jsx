@@ -1,13 +1,14 @@
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { ArrowLeft, Bell, Building2, Camera, ChevronRight, CircleHelp, CreditCard, LogOut, Package, ClipboardList, Settings, Store, Trash2, Truck } from 'lucide-react'
+import { ArrowLeft, Bell, Building2, Camera, ChevronRight, CircleHelp, CreditCard, LogOut, Package, ClipboardList, Settings, ShoppingCart, Store, Trash2, Truck } from 'lucide-react'
 import { useStore } from '../../store/useStore'
+import LanguageSelector from '../../components/shared/LanguageSelector'
 
 export default function SellerProfile() {
   const navigate = useNavigate()
   const {
     sellerProfile, updateSellerProfile, sellerVerification, setSellerVerification,
-    sellerType, setSellerType, logout, deleteAccount, toast, inventory, enquiries, quotations,
+    sellerType, setSellerType, logout, deleteAccount, toast, inventory, enquiries, quotations, cart,
   } = useStore()
   const [view, setView] = useState('menu')
   const [draft, setDraft] = useState({ ...sellerProfile })
@@ -130,7 +131,9 @@ export default function SellerProfile() {
           <button onClick={() => navigate('/seller/analytics')}><CreditCard size={18} /><span>Subscription</span><ChevronRight size={17} /></button>
           <button onClick={() => setView('notifications')}><Bell size={18} /><span>Notifications</span><ChevronRight size={17} /></button>
           <button onClick={() => navigate('/seller/orders')}><Truck size={18} /><span>Order Management</span><ChevronRight size={17} /></button>
+          <button onClick={() => navigate('/cart')}><ShoppingCart size={18} /><span>My Cart ({cart.length})</span><ChevronRight size={17} /></button>
           <button onClick={() => setView('edit')}><Settings size={18} /><span>Settings</span><ChevronRight size={17} /></button>
+          <LanguageSelector variant="seller" />
           <button onClick={() => toast('Demo bank: HDFC Bank ·••• 4821')}><CreditCard size={18} /><span>Bank details</span><ChevronRight size={17} /></button>
           <button onClick={() => toast('Password change link sent')}><Settings size={18} /><span>Change password</span><ChevronRight size={17} /></button>
           <button onClick={signOut} className="logout"><LogOut size={18} /><span>Logout</span><ChevronRight size={17} /></button>

@@ -1,14 +1,15 @@
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useState } from 'react'
-import { BriefcaseBusiness, CalendarCheck, Camera, MessageCircle, Star, Store } from 'lucide-react'
+import { BriefcaseBusiness, CalendarCheck, Camera, IndianRupee, MapPin, MessageCircle, ShoppingCart, Star, Store, Wrench } from 'lucide-react'
 import Header from '../../components/layout/Header'
 import { useStore } from '../../store/useStore'
 import ExploreButtons from '../../components/shared/ExploreButtons'
+import LanguageSelector from '../../components/shared/LanguageSelector'
 
 export default function ProviderPage() {
   const location = useLocation()
   const navigate = useNavigate()
-  const { logout, toast, availabilitySlots, addAvailabilitySlot, deleteAvailabilitySlot, serviceBookings, updateServiceBooking, setSlotStatus, serviceListings, addServiceListing, updateServiceListing } = useStore()
+  const { logout, toast, cart, availabilitySlots, addAvailabilitySlot, deleteAvailabilitySlot, serviceBookings, updateServiceBooking, setSlotStatus, serviceListings, addServiceListing, updateServiceListing } = useStore()
   const view = location.pathname.split('/').pop()
   const isDashboard = view === 'provider'
   const [date, setDate] = useState(new Date().toISOString().slice(0, 10))
@@ -57,11 +58,13 @@ export default function ProviderPage() {
             <b><Star size={14} fill="currentColor" /> 4.8 (46 reviews)</b>
           </section>
           <section className="logistics-settings-card">
-            <button><span><strong>Work type</strong><small>Carpenter</small></span></button>
-            <button><span><strong>Experience</strong><small>8 years</small></span></button>
-            <button><span><strong>Service area</strong><small>Mumbai and Navi Mumbai</small></span></button>
-            <button><span><strong>Visit charge</strong><small>₹499 per visit</small></span></button>
-            <button><span><strong>Portfolio</strong><small>12 completed projects</small></span></button>
+            <button type="button"><i><Wrench size={17} /></i><span><strong>Work type</strong><small>Carpenter</small></span></button>
+            <button type="button"><i><BriefcaseBusiness size={17} /></i><span><strong>Experience</strong><small>8 years</small></span></button>
+            <button type="button"><i><MapPin size={17} /></i><span><strong>Service area</strong><small>Mumbai and Navi Mumbai</small></span></button>
+            <button type="button"><i><IndianRupee size={17} /></i><span><strong>Visit charge</strong><small>₹499 per visit</small></span></button>
+            <button type="button"><i><Store size={17} /></i><span><strong>Portfolio</strong><small>12 completed projects</small></span></button>
+            <button type="button" onClick={() => navigate('/cart')}><i><ShoppingCart size={17} /></i><span><strong>My Cart ({cart.length})</strong><small>View saved products & checkout</small></span></button>
+            <LanguageSelector variant="logistics" />
           </section>
           <div className="profile-action-row"><button onClick={() => toast('Demo profile edit opened')}>Edit profile</button><button onClick={() => toast('Change photo')}>Photo</button></div>
           <button className="buyer-profile-logout" onClick={signOut}>Logout</button>

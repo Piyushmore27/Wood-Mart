@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { BarChart3, Building2, Camera, CheckCircle2, Clock, MapPin, MessageCircle, Navigation, Phone, Store, Truck, XCircle } from 'lucide-react'
+import { BarChart3, Building2, Camera, CheckCircle2, Clock, MapPin, MessageCircle, Navigation, Phone, ShoppingCart, Store, Truck, XCircle } from 'lucide-react'
 import { MapContainer, Marker, Polyline, Popup, TileLayer, useMap } from 'react-leaflet'
 import { Bar, BarChart, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import 'leaflet/dist/leaflet.css'
 import Header from '../../components/layout/Header'
 import { useStore } from '../../store/useStore'
+import LanguageSelector from '../../components/shared/LanguageSelector'
 
 const HUB_LOCATIONS = [
   { id: 'mumbai', name: 'Mumbai (Andheri East)', coords: [19.1136, 72.8697] },
@@ -63,7 +64,7 @@ function FitRouteBounds({ positions }) {
 export default function DriverPage() {
   const location = useLocation()
   const navigate = useNavigate()
-  const { logout, toast, user } = useStore()
+  const { logout, toast, user, cart } = useStore()
   const view = location.pathname.split('/').pop()
   const isDashboard = view === 'driver'
 
@@ -186,12 +187,14 @@ export default function DriverPage() {
           )}
 
           <section className="logistics-settings-card">
-            <button type="button"><span><strong>Mobile</strong><small>+91 98765 47777</small></span></button>
-            <button type="button"><span><strong>Licence</strong><small>MH1420110001234 · Verified</small></span></button>
-            <button type="button"><span><strong>Vehicle type</strong><small>10T Truck</small></span></button>
-            <button type="button"><span><strong>Vehicle number</strong><small>MH-01-AB-4821</small></span></button>
-            <button type="button"><span><strong>Capacity</strong><small>10 tonnes</small></span></button>
-            <button type="button"><span><strong>Completed trips</strong><small>{126 + completedTrips.length} trips</small></span></button>
+            <button type="button"><i><Phone size={17} /></i><span><strong>Mobile</strong><small>+91 98765 47777</small></span></button>
+            <button type="button"><i><CheckCircle2 size={17} /></i><span><strong>Licence</strong><small>MH1420110001234 · Verified</small></span></button>
+            <button type="button"><i><Truck size={17} /></i><span><strong>Vehicle type</strong><small>10T Truck</small></span></button>
+            <button type="button"><i><Store size={17} /></i><span><strong>Vehicle number</strong><small>MH-01-AB-4821</small></span></button>
+            <button type="button"><i><BarChart3 size={17} /></i><span><strong>Capacity</strong><small>10 tonnes</small></span></button>
+            <button type="button"><i><Navigation size={17} /></i><span><strong>Completed trips</strong><small>{126 + completedTrips.length} trips</small></span></button>
+            <button type="button" onClick={() => navigate('/cart')}><i><ShoppingCart size={17} /></i><span><strong>My Cart ({cart.length})</strong><small>View saved products & checkout</small></span></button>
+            <LanguageSelector variant="logistics" />
           </section>
           <div className="profile-action-row"><button type="button" onClick={() => toast('Demo profile edit opened')}>Edit profile</button><button type="button" onClick={() => toast('Licence opened')}>Licence</button></div>
           <button className="buyer-profile-logout" onClick={() => { logout(); navigate('/', { replace: true }) }}>Logout</button>
