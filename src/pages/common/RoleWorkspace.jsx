@@ -1,8 +1,16 @@
+import { useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { BarChart3, BriefcaseBusiness, CalendarCheck, ClipboardList, MessageCircle, Package, Phone, Store, UserRound } from 'lucide-react'
+import { ArrowLeft, BarChart3, BriefcaseBusiness, CalendarCheck, ClipboardList, MessageCircle, Mic, MicOff, Package, Paperclip, Phone, PhoneOff, Send, Store, UserRound, Users } from 'lucide-react'
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts'
 import Header from '../../components/layout/Header'
 import { useStore } from '../../store/useStore'
+
+const TEAM_MEMBERS = [
+  { id: 'tm-1', name: 'Raju Carpenter', photo: 'RC', rate: '₹800/day · Available', phone: '+919876541101' },
+  { id: 'tm-2', name: 'Vikram Painter', photo: 'VP', rate: '₹700/day · Available', phone: '+919876541102' },
+  { id: 'tm-3', name: 'Sunil Polisher', photo: 'SP', rate: '₹750/day · Available', phone: '+919876541103' },
+  { id: 'tm-4', name: 'Mahesh Helper', photo: 'MH', rate: '₹600/day · Available', phone: '+919876541104' },
+]
 
 export default function RoleWorkspace() {
   const location = useLocation()
@@ -13,10 +21,146 @@ export default function RoleWorkspace() {
   const isManufacturer = segment === 'manufacturer'
   const roleName = isManufacturer ? 'Manufacturer / Workshop' : 'Contractor / Team'
 
+  const [commScreen, setCommScreen] = useState(null) // 'group-chat' | 'group-call' | null
+  const [groupInput, setGroupInput] = useState('')
+  const [groupMessages, setGroupMessages] = useState([
+    { id: 1, sender: 'Raju Carpenter', from: 'them', text: 'Morning team! Starting teak door frame fitting at Bandra site.', time: '09:15 AM' },
+    { id: 2, sender: 'Vikram Painter', from: 'them', text: 'Primer coat is done on the living room panels.', time: '09:42 AM' },
+    { id: 3, sender: 'Sunil Polisher', from: 'them', text: 'Need 2 more tins of melamine polish by afternoon.', time: '10:05 AM' },
+    { id: 4, sender: 'Mahesh Helper', from: 'them', text: 'On my way to pick up the hardware from the godown.', time: '10:18 AM' },
+  ])
+  const [isMuted, setIsMuted] = useState(false)
+  const [callSeconds, setCallSeconds] = useState(0)
+  const groupEndRef = useRef(null)
+
+  useEffect(() => {
+    setCommScreen(null)
+  }, [location.pathname])
+
+  useEffect(() => {
+    if (commScreen === 'group-chat') {
+      groupEndRef.current?.scrollIntoView({ block: 'end' })
+    }
+  }, [commScreen, groupMessages])
+
+  useEffect(() => {
+    if (commScreen !== 'group-call') {
+      setCallSeconds(0)
+      setIsMuted(false)
+      return
+    }
+    const timer = window.setInterval(() => setCallSeconds((s) => s + 1), 1000)
+    return () => window.clearInterval(timer)
+  }, [commScreen])
+
+  const sendGroupMessage = (e) => {
+    e.preventDefault()
+    if (!groupInput.trim()) return
+    const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+    setGroupMessages((prev) => [
+      ...prev,
+      { id: Date.now(), sender: 'You (Kumar Build Team)', from: 'me', text: groupInput.trim(), time: now },
+    ])
+    setGroupInput('')
+  }
+
+  const formatCallTime = (secs) => {
+    const m = String(Math.floor(secs / 60)).padStart(2, '0')
+    const s = String(secs % 60).padStart(2, '0')
+    return `${m}:${s}`
+  }
+
   const earnings = [
     { name:'Mon', value:18 }, { name:'Tue', value:24 }, { name:'Wed', value:21 },
     { name:'Thu', value:32 }, { name:'Fri', value:38 },
   ]
+
+  if (!isManufacturer && commScreen === 'group-chat') {
+    return (
+      <div className="phone-page chat-page">
+        <header className="chat-header">
+          <button className="chat-back" type="button" aria-label="Go back" onClick={() => setCommScreen(null)}>
+            <ArrowLeft size={21} />
+          </button>
+          <div className="chat-avatar"><Users size={18} /></div>
+          <div className="chat-contact">
+            <div><strong>Kumar Build Team</strong></div>
+            <small><i /> 5 members · Group Chat</small>
+          </div>
+          <button className="chat-call" type="button" aria-label="Start group call" onClick={() => setCommScreen('group-call')}>
+            <Phone size={19} />
+          </button>
+        </header>
+
+        <main className="chat-messages" aria-live="polite">
+          <div className="chat-day"><span>Today</span></div>
+          {groupMessages.map((msg) => (
+            <div key={msg.id} className={`chat-bubble ${msg.from}`}>
+              <b className="group-chat-sender">{msg.sender}</b>
+              <p>{msg.text}</p>
+              <small>{msg.time}</small>
+            </div>
+          ))}
+          <div ref={groupEndRef} />
+        </main>
+
+        <form className="chat-compose" onSubmit={sendGroupMessage}>
+          <button className="chat-attach" type="button" aria-label="Attach file" onClick={() => toast('Attachment picker opened')}>
+            <Paperclip size={18} />
+          </button>
+          <input
+            value={groupInput}
+            onChange={(e) => setGroupInput(e.target.value)}
+            placeholder="Message team group..."
+            aria-label="Group message"
+          />
+          <button className="chat-send" type="submit" aria-label="Send group message">
+            <Send size={18} />
+          </button>
+        </form>
+      </div>
+    )
+  }
+
+  if (!isManufacturer && commScreen === 'group-call') {
+    const participants = [
+      { id: 'me', name: 'You (Team Lead)', photo: 'KB', status: isMuted ? 'Muted' : 'Speaking' },
+      ...TEAM_MEMBERS.map((m) => ({ id: m.id, name: m.name, photo: m.photo, status: 'Connected' })),
+    ]
+    return (
+      <div className="phone-page group-call-page">
+        <header className="group-call-header">
+          <button type="button" onClick={() => setCommScreen(null)} aria-label="Minimize call"><ArrowLeft size={20} /></button>
+          <div>
+            <strong>Kumar Build Team</strong>
+            <small>Group Call · {formatCallTime(callSeconds)}</small>
+          </div>
+          <span className="group-call-badge">Demo</span>
+        </header>
+
+        <main className="group-call-grid">
+          {participants.map((p) => (
+            <article className="group-call-tile" key={p.id}>
+              <div className="group-call-avatar">{p.photo}</div>
+              <strong>{p.name}</strong>
+              <small>{p.status}</small>
+            </article>
+          ))}
+        </main>
+
+        <footer className="group-call-controls">
+          <button type="button" className={isMuted ? 'muted' : ''} onClick={() => setIsMuted((m) => !m)}>
+            {isMuted ? <MicOff size={20} /> : <Mic size={20} />}
+            <span>{isMuted ? 'Unmute' : 'Mute'}</span>
+          </button>
+          <button type="button" className="end-call" onClick={() => { setCommScreen(null); toast('Group call ended') }}>
+            <PhoneOff size={20} />
+            <span>End Call</span>
+          </button>
+        </footer>
+      </div>
+    )
+  }
 
   if (view === 'profile') {
     return (
@@ -79,8 +223,34 @@ export default function RoleWorkspace() {
         {isManufacturer && view === 'orders' && (
           <section><div className="section-heading"><div><span>PRODUCTION</span><h2>Order stages</h2></div></div><div className="logistics-list-card">{['Sample approval','Material procurement','Production','Quality check','Dispatch'].map((stage,index)=><button key={stage}><i>{index+1}</i><span><strong>{stage}</strong><small>{index < 2 ? 'Completed' : index === 2 ? 'In progress · 60%' : 'Pending'}</small></span></button>)}</div></section>
         )}
-        {!isManufacturer && view === 'team' && (
-          <section><div className="section-heading"><div><span>TEAM</span><h2>Members</h2></div></div><div className="logistics-list-card">{['Raju Carpenter','Vikram Painter','Sunil Polisher','Mahesh Helper'].map((name,index)=><button key={name}><i><UserRound size={17} /></i><span><strong>{name}</strong><small>{['₹800/day','₹700/day','₹750/day','₹600/day'][index]} · Available</small></span></button>)}</div></section>
+        {!isManufacturer && (view === 'team' || view === 'contacts') && (
+          <>
+            <section>
+              <div className="section-heading"><div><span>GROUP COMMUNICATION</span><h2>Team chat & call</h2></div></div>
+              <div className="logistics-actions" style={{ marginTop: 0 }}>
+                <button type="button" onClick={() => setCommScreen('group-chat')}><MessageCircle size={15} /> Group Chat</button>
+                <button type="button" className="btn btn-primary" onClick={() => setCommScreen('group-call')}><Phone size={15} /> Group Call</button>
+              </div>
+            </section>
+            <section>
+              <div className="section-heading"><div><span>TEAM</span><h2>Members</h2></div></div>
+              <div className="logistics-list-card">
+                {TEAM_MEMBERS.map((member) => (
+                  <article className="driver-row" key={member.id}>
+                    <button type="button" className="driver-main" onClick={() => navigate(`/chat?name=${encodeURIComponent(member.name)}&phone=${encodeURIComponent(member.phone)}`)}>
+                      <div className="driver-avatar">{member.photo}</div>
+                      <span><strong>{member.name}</strong><small>{member.rate}</small></span>
+                      <b className="available">Active</b>
+                    </button>
+                    <div className="contact-actions">
+                      <a href={`tel:${member.phone}`}><Phone size={15} /> Call</a>
+                      <button type="button" onClick={() => navigate(`/chat?name=${encodeURIComponent(member.name)}&phone=${encodeURIComponent(member.phone)}`)}>Chat</button>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </section>
+          </>
         )}
       </main>
     </div>
