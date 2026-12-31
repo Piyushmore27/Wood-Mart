@@ -7983,3 +7983,72 @@ body {
 .driver-main>b { border-radius:999px; padding:5px 7px; font-size:7px; }
 .driver-main>b.available { background:var(--wood-mint); color:var(--wood-green); }
 .driver-main>b.on-trip { background:#fff3f4; color:var(--wood-maroon); }
+.quotation-full-field input {
+  width: 100%;
+  height: 44px;
+  border: 1px solid #e7e1d7;
+  border-radius: 12px;
+  background: #fdfcfa;
+  padding: 0 12px;
+  outline: none;
+  font-size: 13px;
+  color: var(--text-main);
+}
+.quotation-full-field input:focus {
+  border-color: var(--wood-maroon);
+  background: #fff;
+}
+.tender-card {
+  padding: 12px;
+  margin-bottom: 10px;
+}
+.tender-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+.tender-card-head strong {
+  display: block;
+  font-size: 13px;
+  color: #27231f;
+  margin-top: 2px;
+}
+.tender-id {
+  font-size: 9px;
+  font-weight: 700;
+  color: #858078;
+}
+.tender-meta-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 8px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid #f1eee8;
+}
+.tender-meta-grid>div {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: #57534d;
+  font-size: 10px;
+  min-width: 0;
+}
+.tender-meta-grid>div span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.quote-status-badge {
+  border-radius: 999px;
+  padding: 4px 8px;
+  font-size: 9px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.quote-status-badge.status-sent { background: #eef4ff; color: #1d4ed8; }
+.quote-status-badge.status-viewed { background: #fef9c3; color: #a16207; }
+.quote-status-badge.status-accepted { background: var(--wood-mint); color: var(--wood-green); }
+.quote-status-badge.status-rejected { background: #fff1f2; color: var(--wood-maroon); }
+.quote-status-badge.status-expired { background: #f3f1ed; color: #78716c; }

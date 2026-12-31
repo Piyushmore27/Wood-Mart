@@ -135,11 +135,12 @@ export default function App() {
           <Route path="/seller/contacts" element={<ProtectedRoute role="seller"><RouteTransition><SellerWorkspace /></RouteTransition></ProtectedRoute>} />
           <Route path="/seller/chat" element={<Navigate to="/seller/contacts" replace />} />
           <Route path="/seller/logistics" element={<ProtectedRoute role="seller"><RouteTransition><SellerWorkspace /></RouteTransition></ProtectedRoute>} />
-          <Route path="/logistics" element={<ProtectedRoute role="logistics_provider"><RouteTransition><LogisticsPage /></RouteTransition></ProtectedRoute>} />
-          <Route path="/logistics/profile" element={<ProtectedRoute role={['logistics_provider','logistics_company']}><RouteTransition><LogisticsPage /></RouteTransition></ProtectedRoute>} />
           <Route path="/logistics" element={<ProtectedRoute role={['logistics_provider','logistics_company']}><RouteTransition><LogisticsPage /></RouteTransition></ProtectedRoute>} />
+          <Route path="/logistics/profile" element={<ProtectedRoute role={['logistics_provider','logistics_company']}><RouteTransition><LogisticsPage /></RouteTransition></ProtectedRoute>} />
           <Route path="/logistics/requests" element={<ProtectedRoute role={['logistics_provider','logistics_company']}><RouteTransition><LogisticsPage /></RouteTransition></ProtectedRoute>} />
           <Route path="/logistics/shipments" element={<ProtectedRoute role={['logistics_provider','logistics_company']}><RouteTransition><LogisticsPage /></RouteTransition></ProtectedRoute>} />
+          <Route path="/logistics/tenders" element={<ProtectedRoute role={['logistics_provider','logistics_company']}><RouteTransition><LogisticsPage /></RouteTransition></ProtectedRoute>} />
+          <Route path="/logistics/quotations" element={<ProtectedRoute role={['logistics_provider','logistics_company']}><RouteTransition><LogisticsPage /></RouteTransition></ProtectedRoute>} />
           <Route path="/logistics/chat" element={<ProtectedRoute role={['logistics_provider','logistics_company']}><RouteTransition><LogisticsPage /></RouteTransition></ProtectedRoute>} />
           <Route path="/driver" element={<ProtectedRoute role="truck_driver"><RouteTransition><DriverPage /></RouteTransition></ProtectedRoute>} />
           <Route path="/driver/trips" element={<ProtectedRoute role="truck_driver"><RouteTransition><DriverPage /></RouteTransition></ProtectedRoute>} />

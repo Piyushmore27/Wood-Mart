@@ -53,6 +53,13 @@ export const useStore = create(persist((set, get) => ({
   cart: [],
   enquiries: [],
   quotations: [],
+  logisticsQuotations: [
+    { id: 'LQT-2041', tenderTitle: 'Teak Planks Haulage', client: 'Greenleaf Timbers', route: 'Bhiwandi → Andheri, Mumbai', material: 'Teak Wood Planks · 4.5T', amount: 18500, deliveryDays: '1-2 days', terms: '50% advance, 50% on POD', status: 'Sent', createdAt: '2026-12-30' },
+    { id: 'LQT-2038', tenderTitle: 'Marine Plywood Bulk', client: 'Shree Plywood Hub', route: 'Navi Mumbai → Pune', material: 'Marine Plywood · 220 sheets', amount: 24000, deliveryDays: '2 days', terms: 'Net 7 days after delivery', status: 'Viewed', createdAt: '2026-12-29' },
+    { id: 'LQT-2032', tenderTitle: 'Oak Doors Express', client: 'Apex Interiors', route: 'Thane → Lower Parel, Mumbai', material: 'Solid Oak Doors · 30 units', amount: 14200, deliveryDays: '1 day', terms: 'Full payment on delivery', status: 'Accepted', createdAt: '2026-12-27' },
+    { id: 'LQT-2025', tenderTitle: 'Pinewood Crate Load', client: 'Bharat Timber Co.', route: 'Vashi → Surat', material: 'Pinewood Planks · 8T', amount: 36000, deliveryDays: '2-3 days', terms: '50% advance', status: 'Rejected', createdAt: '2026-12-24' },
+    { id: 'LQT-2019', tenderTitle: 'Veneer Sheets Freight', client: 'Royal Woodcraft', route: 'Kalyan → Nashik', material: 'Veneer Sheets · 3T', amount: 19500, deliveryDays: '2 days', terms: 'Standard freight terms', status: 'Expired', createdAt: '2026-12-18' },
+  ],
   orders: [
     {
       id: 'ORD-48271',
@@ -140,6 +147,17 @@ export const useStore = create(persist((set, get) => ({
   })),
   updateQuotation: (id, patch) => set((state) => ({
     quotations: state.quotations.map((q) => q.id === id ? { ...q, ...patch } : q),
+  })),
+  sendLogisticsQuotation: (quotation) => set((state) => ({
+    logisticsQuotations: [{
+      id: `LQT-${String(Date.now()).slice(-4)}`,
+      status: 'Sent',
+      createdAt: new Date().toISOString().slice(0, 10),
+      ...quotation,
+    }, ...state.logisticsQuotations],
+  })),
+  updateLogisticsQuotation: (id, patch) => set((state) => ({
+    logisticsQuotations: state.logisticsQuotations.map((q) => q.id === id ? { ...q, ...patch } : q),
   })),
   createOrder: (order) => set((state) => ({
     orders: [{
