@@ -47,10 +47,10 @@ export default function ProviderPage() {
 
   if (view === 'profile') {
     return (
-      <div className="phone-page">
+      <div className="phone-page logistics-page">
         <Header title="Service Provider Profile" back />
         <main className="page-content">
-          <section className="role-profile-card">
+          <section className="role-profile-card logistics-company-card">
             <div className="role-profile-avatar"><span>SC</span><button><Camera size={14} /></button></div>
             <strong>Suresh Carpenter</strong>
             <small>Carpenter · 8 years experience</small>
@@ -63,7 +63,7 @@ export default function ProviderPage() {
             <button><span><strong>Visit charge</strong><small>₹499 per visit</small></span></button>
             <button><span><strong>Portfolio</strong><small>12 completed projects</small></span></button>
           </section>
-          <div className="profile-action-row"><button onClick={() => toast('Demo profile edit opened')}>Edit profile</button><button className="btn btn-primary" onClick={() => toast('Change photo')}>Photo</button></div>
+          <div className="profile-action-row"><button onClick={() => toast('Demo profile edit opened')}>Edit profile</button><button onClick={() => toast('Change photo')}>Photo</button></div>
           <button className="buyer-profile-logout" onClick={signOut}>Logout</button>
         </main>
       </div>
