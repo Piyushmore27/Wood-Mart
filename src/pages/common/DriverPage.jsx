@@ -7,6 +7,7 @@ import 'leaflet/dist/leaflet.css'
 import Header from '../../components/layout/Header'
 import { useStore } from '../../store/useStore'
 import LanguageSelector from '../../components/shared/LanguageSelector'
+import Select from '../../components/ui/Select'
 
 const HUB_LOCATIONS = [
   { id: 'mumbai', name: 'Mumbai (Andheri East)', coords: [19.1136, 72.8697] },
@@ -86,6 +87,16 @@ export default function DriverPage() {
   const [routeInfo, setRouteInfo] = useState({ distanceKm: 0, etaText: '', loading: false })
 
   const [affiliation, setAffiliation] = useState(user?.driverType === 'independent' ? 'independent' : 'company')
+  const [editingProfile, setEditingProfile] = useState(false)
+  const [driverProfile, setDriverProfile] = useState({
+    name: user?.name || 'Amit Patil',
+    city: 'Bengaluru',
+    mobile: '+91 98765 47777',
+    licence: 'KA0120180004821 · Verified',
+    vehicleType: '10T Truck',
+    vehicleNumber: 'KA-01-AB-4821',
+    capacity: '10 tonnes',
+  })
   const belongsToCompany = affiliation === 'company'
   const companyDetails = {
     companyName: user?.companyName || 'SwiftWood Logistics',
@@ -156,9 +167,9 @@ export default function DriverPage() {
         <Header title="Truck Driver Profile" back />
         <main className="page-content">
           <section className="role-profile-card logistics-company-card">
-            <div className="role-profile-avatar"><span>AP</span><button type="button"><Camera size={14} /></button></div>
-            <strong>Amit Patil</strong>
-            <small>Truck Driver · Mumbai · {belongsToCompany ? companyDetails.companyName : 'Independent'}</small>
+            <div className="role-profile-avatar"><span>{driverProfile.name.split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase()}</span><button type="button" onClick={() => toast('Profile photo upload opened')}><Camera size={14} /></button></div>
+            <strong>{driverProfile.name}</strong>
+            <small>Truck Driver · {driverProfile.city} · {belongsToCompany ? companyDetails.companyName : 'Independent'}</small>
           </section>
 
           <div className="filter-chips">
@@ -186,17 +197,45 @@ export default function DriverPage() {
             </section>
           )}
 
-          <section className="logistics-settings-card">
-            <button type="button"><i><Phone size={17} /></i><span><strong>Mobile</strong><small>+91 98765 47777</small></span></button>
-            <button type="button"><i><CheckCircle2 size={17} /></i><span><strong>Licence</strong><small>MH1420110001234 · Verified</small></span></button>
-            <button type="button"><i><Truck size={17} /></i><span><strong>Vehicle type</strong><small>10T Truck</small></span></button>
-            <button type="button"><i><Store size={17} /></i><span><strong>Vehicle number</strong><small>MH-01-AB-4821</small></span></button>
-            <button type="button"><i><BarChart3 size={17} /></i><span><strong>Capacity</strong><small>10 tonnes</small></span></button>
-            <button type="button"><i><Navigation size={17} /></i><span><strong>Completed trips</strong><small>{126 + completedTrips.length} trips</small></span></button>
-            <button type="button" onClick={() => navigate('/cart')}><i><ShoppingCart size={17} /></i><span><strong>My Cart ({cart.length})</strong><small>View saved products & checkout</small></span></button>
-            <LanguageSelector variant="logistics" />
-          </section>
-          <div className="profile-action-row"><button type="button" onClick={() => toast('Demo profile edit opened')}>Edit profile</button><button type="button" onClick={() => toast('Licence opened')}>Licence</button></div>
+          {editingProfile ? (
+            <form
+              className="quotation-form"
+              onSubmit={(e) => {
+                e.preventDefault()
+                setEditingProfile(false)
+                toast('Driver profile updated')
+              }}
+            >
+              <div className="quotation-form-heading"><h2>Edit driver profile</h2><span>Saved locally</span></div>
+              <label className="quotation-full-field"><span>Full name</span><input value={driverProfile.name} onChange={(e) => setDriverProfile({ ...driverProfile, name: e.target.value })} /></label>
+              <label className="quotation-full-field"><span>City</span><input value={driverProfile.city} onChange={(e) => setDriverProfile({ ...driverProfile, city: e.target.value })} /></label>
+              <label className="quotation-full-field"><span>Mobile</span><input value={driverProfile.mobile} onChange={(e) => setDriverProfile({ ...driverProfile, mobile: e.target.value })} /></label>
+              <label className="quotation-full-field"><span>Licence</span><input value={driverProfile.licence} onChange={(e) => setDriverProfile({ ...driverProfile, licence: e.target.value })} /></label>
+              <div className="quotation-fields">
+                <label><span>Vehicle type</span><input value={driverProfile.vehicleType} onChange={(e) => setDriverProfile({ ...driverProfile, vehicleType: e.target.value })} /></label>
+                <label><span>Vehicle number</span><input value={driverProfile.vehicleNumber} onChange={(e) => setDriverProfile({ ...driverProfile, vehicleNumber: e.target.value })} /></label>
+              </div>
+              <label className="quotation-full-field"><span>Capacity</span><input value={driverProfile.capacity} onChange={(e) => setDriverProfile({ ...driverProfile, capacity: e.target.value })} /></label>
+              <div className="profile-action-row">
+                <button type="button" onClick={() => setEditingProfile(false)}>Cancel</button>
+                <button type="submit">Save</button>
+              </div>
+            </form>
+          ) : (
+            <>
+              <section className="logistics-settings-card">
+                <button type="button"><i><Phone size={17} /></i><span><strong>Mobile</strong><small>{driverProfile.mobile}</small></span></button>
+                <button type="button"><i><CheckCircle2 size={17} /></i><span><strong>Licence</strong><small>{driverProfile.licence}</small></span></button>
+                <button type="button"><i><Truck size={17} /></i><span><strong>Vehicle type</strong><small>{driverProfile.vehicleType}</small></span></button>
+                <button type="button"><i><Store size={17} /></i><span><strong>Vehicle number</strong><small>{driverProfile.vehicleNumber}</small></span></button>
+                <button type="button"><i><BarChart3 size={17} /></i><span><strong>Capacity</strong><small>{driverProfile.capacity}</small></span></button>
+                <button type="button"><i><Navigation size={17} /></i><span><strong>Completed trips</strong><small>{126 + completedTrips.length} trips</small></span></button>
+                <button type="button" onClick={() => navigate('/cart')}><i><ShoppingCart size={17} /></i><span><strong>My Cart ({cart.length})</strong><small>View saved products & checkout</small></span></button>
+                <LanguageSelector variant="logistics" />
+              </section>
+              <div className="profile-action-row"><button type="button" onClick={() => setEditingProfile(true)}>Edit profile</button><button type="button" onClick={() => toast('Licence verified')}>Licence</button></div>
+            </>
+          )}
           <button className="buyer-profile-logout" onClick={() => { logout(); navigate('/', { replace: true }) }}>Logout</button>
         </main>
       </div>
@@ -305,15 +344,15 @@ export default function DriverPage() {
               <div className="quotation-form-heading"><h2>Route Planner</h2><span>OSRM Demo</span></div>
               <label className="quotation-full-field">
                 <span><MapPin size={13} /> Source</span>
-                <select value={sourceId} onChange={(e) => setSourceId(e.target.value)}>
+                <Select value={sourceId} onChange={(e) => setSourceId(e.target.value)}>
                   {HUB_LOCATIONS.map((hub) => <option key={hub.id} value={hub.id}>{hub.name}</option>)}
-                </select>
+                </Select>
               </label>
               <label className="quotation-full-field">
                 <span><Navigation size={13} /> Destination</span>
-                <select value={destId} onChange={(e) => setDestId(e.target.value)}>
+                <Select value={destId} onChange={(e) => setDestId(e.target.value)}>
                   {HUB_LOCATIONS.map((hub) => <option key={hub.id} value={hub.id}>{hub.name}</option>)}
-                </select>
+                </Select>
               </label>
               <div className="logistics-summary-grid" style={{ margin: '10px 0 0', gridTemplateColumns: '1fr 1fr' }}>
                 <article className="logistics-summary-card"><i><Navigation size={16} /></i><span>Distance</span><strong>{routeInfo.loading ? '...' : `${routeInfo.distanceKm} km`}</strong><small>Driving route</small></article>

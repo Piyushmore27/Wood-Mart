@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { CalendarDays, IndianRupee, MapPin, Package, Send } from 'lucide-react'
 import Header from '../../components/layout/Header'
 import { useStore } from '../../store/useStore'
+import Select from '../../components/ui/Select'
 
 export default function SellerQuotations() {
   const location = useLocation()
@@ -55,11 +56,11 @@ export default function SellerQuotations() {
           </div>
           <label className="quotation-full-field">
             <span><CalendarDays size={14} /> Delivery estimate</span>
-            <select value={form.delivery} onChange={(e)=>setForm({...form,delivery:e.target.value})}>
+            <Select value={form.delivery} onChange={(e)=>setForm({...form,delivery:e.target.value})}>
               <option>2-4 days</option>
               <option>4-6 days</option>
               <option>6-8 days</option>
-            </select>
+            </Select>
           </label>
           <label className="quotation-full-field">
             <span>Payment and delivery terms</span>

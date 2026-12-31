@@ -168,9 +168,10 @@ export default function Auth() {
 
   return (
     <div className="auth-page">
-      <header className="auth-header"><button className="icon-btn" onClick={() => navigate('/')}><ArrowLeft size={20} /></button><span /><span /></header>
+      <header className="auth-header"><button className="icon-btn" onClick={() => navigate('/')}><ArrowLeft size={20} /></button><strong>Login</strong><span /></header>
       <section className="auth-content">
         <div className="eyebrow">WELCOME BACK</div>
+        <h1>Login to WoodMart</h1>
         <p>Use your mobile number or email to continue.</p>
 
         <label className="auth-field">

@@ -5,6 +5,7 @@ import { Boxes, Camera, Layers3, PackageCheck, Plus, Trash2, TrendingDown, Trend
 import Header from '../../components/layout/Header'
 import Button from '../../components/ui/Button'
 import Field from '../../components/ui/Field'
+import Select from '../../components/ui/Select'
 import { useStore } from '../../store/useStore'
 import { categories, products as catalogProducts } from '../../data/mockData'
 
@@ -208,23 +209,23 @@ export default function Inventory() {
 
             <div className="listing-two-fields">
               <Field label="Category *">
-                <select value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })}>
+                <Select value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })}>
                   {categories.map((cat) => <option key={cat.id} value={cat.name}>{cat.name}</option>)}
-                </select>
+                </Select>
               </Field>
               <Field label="Grade">
-                <select value={form.grade} onChange={(e) => setForm({ ...form, grade: e.target.value })}>
+                <Select value={form.grade} onChange={(e) => setForm({ ...form, grade: e.target.value })}>
                   <option value="A+">A+ Premium</option>
                   <option value="A">A Grade</option>
                   <option value="BWR 710">BWR 710</option>
                   <option value="Commercial">Commercial</option>
-                </select>
+                </Select>
               </Field>
             </div>
 
             <div className="listing-two-fields">
               <Field label="Price (₹) *"><input required type="number" min="0" placeholder="1850" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} /></Field>
-              <Field label="Unit"><select value={form.unit} onChange={(e) => setForm({ ...form, unit: e.target.value })}><option>cu ft</option><option>sq ft</option><option>sheets</option><option>pieces</option></select></Field>
+              <Field label="Unit"><Select value={form.unit} onChange={(e) => setForm({ ...form, unit: e.target.value })}><option>cu ft</option><option>sq ft</option><option>sheets</option><option>pieces</option></Select></Field>
             </div>
 
             <div className="listing-two-fields">
@@ -257,14 +258,14 @@ export default function Inventory() {
             <div className="sheet-heading"><h3>Add service listing</h3><button type="button" onClick={() => setListingSheet(false)}>×</button></div>
             <Field label="Provider / service name"><input required value={listing.name} onChange={(e) => setListing({ ...listing, name: e.target.value })} /></Field>
             <Field label="Service category">
-              <select value={listing.categoryId} onChange={(e) => setListing({ ...listing, categoryId: e.target.value })}>
+              <Select value={listing.categoryId} onChange={(e) => setListing({ ...listing, categoryId: e.target.value })}>
                 <option value="logging-cutting">Logging & Cutting</option>
                 <option value="sawmill-processing">Sawmill & Processing</option>
                 <option value="custom-manufacturing">Custom Manufacturing</option>
                 <option value="interior-woodwork">Interior & Woodwork</option>
                 <option value="transport-logistics">Transport & Logistics</option>
                 <option value="wood-recycling">Wood Waste & Recycling</option>
-              </select>
+              </Select>
             </Field>
             <div className="listing-two-fields">
               <Field label="City"><input required value={listing.city} onChange={(e) => setListing({ ...listing, city: e.target.value })} /></Field>
@@ -272,7 +273,7 @@ export default function Inventory() {
             </div>
             <div className="listing-two-fields">
               <Field label="Rate"><input required type="number" min="0" value={listing.rate} onChange={(e) => setListing({ ...listing, rate: e.target.value })} /></Field>
-              <Field label="Rate unit"><select value={listing.rateUnit} onChange={(e) => setListing({ ...listing, rateUnit: e.target.value })}><option>per CFT</option><option>per sq ft</option><option>per sq m</option><option>per trip</option><option>per day</option><option>per piece</option></select></Field>
+              <Field label="Rate unit"><Select value={listing.rateUnit} onChange={(e) => setListing({ ...listing, rateUnit: e.target.value })}><option>per CFT</option><option>per sq ft</option><option>per sq m</option><option>per trip</option><option>per day</option><option>per piece</option></Select></Field>
             </div>
             <Field label="Description"><textarea value={listing.description} onChange={(e) => setListing({ ...listing, description: e.target.value })} /></Field>
             {(listing.categoryId === 'logging-cutting' || listing.categoryId === 'wood-recycling') && (

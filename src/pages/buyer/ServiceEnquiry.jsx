@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { Camera, MessageCircle, Phone } from 'lucide-react'
 import Header from '../../components/layout/Header'
+import Select from '../../components/ui/Select'
 import { useStore } from '../../store/useStore'
 import { serviceProviders, serviceCategories, timeSlots } from '../../data/serviceData'
 
@@ -82,7 +83,7 @@ export default function ServiceEnquiry() {
               {!paymentStep ? (
                 <>
                   <label><span>Visit date</span><input required type="date" value={form.date} onChange={(event) => update('date', event.target.value)} /></label>
-                  <label><span>Time slot</span><select required value={form.timeSlot} onChange={(event) => update('timeSlot', event.target.value)}><option value="">Select a time</option>{timeSlots.map((slot) => <option key={slot}>{slot}</option>)}</select></label>
+                  <label><span>Time slot</span><Select required value={form.timeSlot} onChange={(event) => update('timeSlot', event.target.value)}><option value="">Select a time</option>{timeSlots.map((slot) => <option key={slot}>{slot}</option>)}</Select></label>
                   <label><span>Visit address</span><textarea required value={form.address} onChange={(event) => update('address', event.target.value)} placeholder="Enter full address" /></label>
                   <label><span>Work details</span><textarea value={form.workDetails} onChange={(event) => update('workDetails', event.target.value)} placeholder="Describe the repair or woodwork" /></label>
                   <div className="service-action-row">

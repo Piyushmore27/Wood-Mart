@@ -116,7 +116,7 @@ export default function BuyerProfile() {
         </section>
         <section className="buyer-setting-card">
           <button onClick={() => navigate('/buyer/suppliers')}><i><Users size={17} /></i><span>Find suppliers</span><ChevronRight size={17} /></button>
-          <button onClick={() => navigate('/buyer/enquiries')}><i><MessageCircle size={17} /></i><span>My enquiries</span><ChevronRight size={17} /></button>
+          <button onClick={() => navigate('/buyer/enquiries')}><i><MessageCircle size={17} /></i><span>My Requests</span><ChevronRight size={17} /></button>
           <button onClick={() => navigate('/buyer/quotations')}><i><Languages size={17} /></i><span>Compare quotes</span><ChevronRight size={17} /></button>
           <button onClick={() => navigate('/buyer/calculator')}><i><Calculator size={17} /></i><span>Wood calculator</span><ChevronRight size={17} /></button>
         </section>

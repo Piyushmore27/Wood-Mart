@@ -1,10 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { ArrowLeft, BarChart3, BriefcaseBusiness, CalendarCheck, CalendarDays, ClipboardList, FileText, IndianRupee, MapPin, MessageCircle, Mic, MicOff, Navigation, Package, Paperclip, Phone, PhoneOff, Send, ShoppingCart, Store, UserRound, Users } from 'lucide-react'
+import { ArrowLeft, BarChart3, BriefcaseBusiness, CalendarCheck, CalendarDays, Camera, CheckCircle2, ClipboardList, Clock, Download, FileText, IndianRupee, Layers3, MapPin, MessageCircle, Mic, MicOff, Navigation, Package, Paperclip, Phone, PhoneOff, Plus, Search, Send, ShoppingCart, Store, UserRound, Users } from 'lucide-react'
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts'
 import Header from '../../components/layout/Header'
+import Select from '../../components/ui/Select'
 import { useStore } from '../../store/useStore'
 import LanguageSelector from '../../components/shared/LanguageSelector'
+import oakDoorImage from '../../assets/solid-oak-door.png'
+import teakPlanksImage from '../../assets/teak-wood-planks.png'
+import marinePlywoodImage from '../../assets/marine-grade-plywood.png'
+import sawmillImage from '../../assets/sawmill-processing.png'
 
 const MANUFACTURER_TENDERS = [
   {
@@ -53,7 +58,155 @@ const MANUFACTURER_TENDERS = [
   },
 ]
 
+const INITIAL_CATALOGUE = [
+  {
+    id: 'CAT-101',
+    sku: 'WM-FD-101',
+    name: 'Teak Veneer Flush Door',
+    category: 'Doors & Frames',
+    image: oakDoorImage,
+    rate: 3200,
+    unit: 'per unit',
+    moq: '20 units',
+    leadTime: '7–10 days',
+    material: 'BWR 710 Core · Burma Teak Veneer',
+    finish: 'Matte PU Polish · Custom sizes',
+    active: true,
+    sampleReady: true,
+  },
+  {
+    id: 'CAT-102',
+    sku: 'WM-MP-204',
+    name: 'CNC Modular Kitchen Shutters',
+    category: 'Kitchen & Wardrobes',
+    image: marinePlywoodImage,
+    rate: 950,
+    unit: 'per sq ft',
+    moq: '100 sq ft',
+    leadTime: '10–12 days',
+    material: '18mm Marine Ply · Acrylic / Laminate',
+    finish: '2mm PVC Edge Banded',
+    active: true,
+    sampleReady: true,
+  },
+  {
+    id: 'CAT-103',
+    sku: 'WM-WS-309',
+    name: 'Acoustic Slatted Wall Panels',
+    category: 'Modular Panels',
+    image: teakPlanksImage,
+    rate: 680,
+    unit: 'per sq ft',
+    moq: '150 sq ft',
+    leadTime: '5–7 days',
+    material: 'Kiln-Dried Ash & Teak · Felt Backed',
+    finish: 'Natural Oil Finish',
+    active: true,
+    sampleReady: false,
+  },
+  {
+    id: 'CAT-104',
+    sku: 'WM-OF-412',
+    name: 'Office Workstation Desk Modules',
+    category: 'Office Furniture',
+    image: sawmillImage,
+    rate: 6400,
+    unit: 'per seat',
+    moq: '15 seats',
+    leadTime: '12–14 days',
+    material: '25mm Pre-Lam Particle / BWP Ply',
+    finish: 'Cable Tray + Partition Included',
+    active: true,
+    sampleReady: true,
+  },
+]
+
+const CATALOGUE_CATEGORIES = ['All', 'Doors & Frames', 'Kitchen & Wardrobes', 'Modular Panels', 'Office Furniture', 'Custom Joinery']
+
 const QUOTATION_STATUSES = ['All', 'Sent', 'Viewed', 'Accepted', 'Rejected', 'Expired']
+
+const INITIAL_MFG_ORDERS = [
+  {
+    id: 'MORD-7105',
+    title: 'Modular Flush Doors Batch',
+    client: 'Apex Interiors',
+    phone: '+919876543201',
+    address: '100ft Road, Indiranagar, Bengaluru',
+    spec: 'Teak Veneer Flush Doors · 32mm BWR',
+    quantity: '120 units',
+    amount: 384000,
+    orderDate: '31 Dec 2026',
+    deadline: '10 Jan 2027',
+    terms: '40% advance received, 60% on dispatch',
+    completed: false,
+    isNew: true,
+    stageIndex: 2,
+  },
+  {
+    id: 'MORD-7104',
+    title: 'Office Workstation Panels',
+    client: 'Greenleaf Commercial',
+    phone: '+919876543202',
+    address: 'ITPL Main Rd, Whitefield, Bengaluru',
+    spec: 'Marine Ply Laminated · Matte Oak',
+    quantity: '85 sets',
+    amount: 272000,
+    orderDate: '30 Dec 2026',
+    deadline: '12 Jan 2027',
+    terms: '50% advance, balance on delivery',
+    completed: false,
+    isNew: true,
+    stageIndex: 1,
+  },
+  {
+    id: 'MORD-7098',
+    title: 'Custom Solid Oak Door Frames',
+    client: 'Royal Woodcraft',
+    phone: '+919876543203',
+    address: '4th Block, Jayanagar, Bengaluru',
+    spec: 'Seasoned Oak Frames · 8ft x 3.5ft',
+    quantity: '45 units',
+    amount: 198000,
+    orderDate: '26 Dec 2026',
+    deadline: '3 Jan 2027',
+    terms: '50% advance, 50% on POD',
+    completed: false,
+    isNew: false,
+    stageIndex: 3,
+  },
+  {
+    id: 'MORD-7082',
+    title: 'Acoustic Ash Wood Wall Slats',
+    client: 'Studio Nine Bengaluru',
+    phone: '+919876543204',
+    address: '6th Block, Koramangala, Bengaluru',
+    spec: 'Kiln-Dried Ash Slats · Natural Polish',
+    quantity: '500 sq ft',
+    amount: 115000,
+    orderDate: '18 Dec 2026',
+    deadline: '28 Dec 2026',
+    terms: '100% paid on delivery',
+    completed: true,
+    isNew: false,
+    stageIndex: 4,
+  },
+  {
+    id: 'MORD-7075',
+    title: 'Hotel Wardrobe Carcasses',
+    client: 'Horizon Hospitality',
+    phone: '+919876543205',
+    address: 'Electronic City Phase 1, Bengaluru',
+    spec: 'BWR 710 Plywood · CNC Edge Banded',
+    quantity: '60 units',
+    amount: 420000,
+    orderDate: '12 Dec 2026',
+    deadline: '22 Dec 2026',
+    terms: '100% settled',
+    completed: true,
+    isNew: false,
+    stageIndex: 4,
+  },
+]
 
 const TEAM_MEMBERS = [
   { id: 'tm-1', name: 'Raju Carpenter', photo: 'RC', rate: '₹800/day · Available', phone: '+919876541101' },
@@ -71,7 +224,37 @@ export default function RoleWorkspace() {
   const isManufacturer = segment === 'manufacturer'
   const roleName = isManufacturer ? 'Manufacturer / Workshop' : 'Contractor / Team'
 
+  const [editingProfile, setEditingProfile] = useState(false)
+  const [workspaceProfile, setWorkspaceProfile] = useState({
+    mfgName: 'Bommasandra Modular Works',
+    workshop: 'Bommasandra, Bengaluru',
+    capacity: '240 units per month',
+    documents: 'GST and workshop licence verified',
+    teamName: 'SkillCraft Carpentry Team',
+    teamSize: '18 skilled members',
+    serviceArea: 'Whitefield & Bengaluru',
+    dailyCapacity: '3 active projects',
+  })
   const [mfgQuoteTab, setMfgQuoteTab] = useState(location.state?.tender ? 'create' : 'list')
+  const [mfgOrders, setMfgOrders] = useState(INITIAL_MFG_ORDERS)
+  const [mfgOrderFilter, setMfgOrderFilter] = useState('All')
+  const [selectedMfgOrderId, setSelectedMfgOrderId] = useState(null)
+  const [catalogue, setCatalogue] = useState(INITIAL_CATALOGUE)
+  const [catCategory, setCatCategory] = useState('All')
+  const [catQuery, setCatQuery] = useState('')
+  const [showAddCat, setShowAddCat] = useState(false)
+  const [catForm, setCatForm] = useState({
+    name: '',
+    sku: '',
+    category: 'Doors & Frames',
+    image: '',
+    rate: '',
+    unit: 'per unit',
+    moq: '20 units',
+    leadTime: '7–10 days',
+    material: '',
+    finish: '',
+  })
   const [mfgStatusFilter, setMfgStatusFilter] = useState('All')
   const [mfgQuoteForm, setMfgQuoteForm] = useState({
     tenderTitle: location.state?.tender?.title || '',
@@ -245,21 +428,55 @@ export default function RoleWorkspace() {
       <div className="phone-page logistics-page">
         <Header title={`${roleName} Profile`} back />
         <main className="page-content">
-          <section className="role-profile-card logistics-company-card"><div className="role-profile-avatar"><span>{isManufacturer ? 'MW' : 'CT'}</span></div><strong>{isManufacturer ? 'Shree Modular Works' : 'Kumar Build Team'}</strong><small>{roleName}</small></section>
-          <section className="logistics-settings-card">
-            {isManufacturer ? <>
-              <button type="button"><i><Store size={17} /></i><span><strong>Workshop</strong><small>Bhiwandi, Maharashtra</small></span></button>
-              <button type="button"><i><Package size={17} /></i><span><strong>Capacity</strong><small>240 units per month</small></span></button>
-              <button type="button"><i><ClipboardList size={17} /></i><span><strong>Documents</strong><small>GST and workshop licence verified</small></span></button>
-            </> : <>
-              <button type="button"><i><Users size={17} /></i><span><strong>Team size</strong><small>18 skilled members</small></span></button>
-              <button type="button"><i><Store size={17} /></i><span><strong>Service area</strong><small>Mumbai and Pune</small></span></button>
-              <button type="button"><i><BriefcaseBusiness size={17} /></i><span><strong>Daily capacity</strong><small>3 active projects</small></span></button>
-            </>}
-            <button type="button" onClick={() => navigate('/cart')}><i><ShoppingCart size={17} /></i><span><strong>My Cart ({cart.length})</strong><small>View saved products & checkout</small></span></button>
-            <LanguageSelector variant="logistics" />
-          </section>
-          <div className="profile-action-row"><button onClick={() => toast('Demo profile edit opened')}>Edit profile</button><button onClick={() => toast('Documents opened')}>Documents</button></div>
+          <section className="role-profile-card logistics-company-card"><div className="role-profile-avatar"><span>{isManufacturer ? 'MW' : 'CT'}</span></div><strong>{isManufacturer ? workspaceProfile.mfgName : workspaceProfile.teamName}</strong><small>{roleName}</small></section>
+          {editingProfile ? (
+            <form
+              className="quotation-form"
+              onSubmit={(e) => {
+                e.preventDefault()
+                setEditingProfile(false)
+                toast(`${roleName} profile updated`)
+              }}
+            >
+              <div className="quotation-form-heading"><h2>Edit {isManufacturer ? 'workshop' : 'team'} profile</h2><span>Saved locally</span></div>
+              {isManufacturer ? (
+                <>
+                  <label className="quotation-full-field"><span>Workshop name</span><input value={workspaceProfile.mfgName} onChange={(e) => setWorkspaceProfile({ ...workspaceProfile, mfgName: e.target.value })} /></label>
+                  <label className="quotation-full-field"><span>Location</span><input value={workspaceProfile.workshop} onChange={(e) => setWorkspaceProfile({ ...workspaceProfile, workshop: e.target.value })} /></label>
+                  <label className="quotation-full-field"><span>Monthly capacity</span><input value={workspaceProfile.capacity} onChange={(e) => setWorkspaceProfile({ ...workspaceProfile, capacity: e.target.value })} /></label>
+                  <label className="quotation-full-field"><span>Documents</span><input value={workspaceProfile.documents} onChange={(e) => setWorkspaceProfile({ ...workspaceProfile, documents: e.target.value })} /></label>
+                </>
+              ) : (
+                <>
+                  <label className="quotation-full-field"><span>Team name</span><input value={workspaceProfile.teamName} onChange={(e) => setWorkspaceProfile({ ...workspaceProfile, teamName: e.target.value })} /></label>
+                  <label className="quotation-full-field"><span>Team size</span><input value={workspaceProfile.teamSize} onChange={(e) => setWorkspaceProfile({ ...workspaceProfile, teamSize: e.target.value })} /></label>
+                  <label className="quotation-full-field"><span>Service area</span><input value={workspaceProfile.serviceArea} onChange={(e) => setWorkspaceProfile({ ...workspaceProfile, serviceArea: e.target.value })} /></label>
+                  <label className="quotation-full-field"><span>Daily capacity</span><input value={workspaceProfile.dailyCapacity} onChange={(e) => setWorkspaceProfile({ ...workspaceProfile, dailyCapacity: e.target.value })} /></label>
+                </>
+              )}
+              <div className="profile-action-row">
+                <button type="button" onClick={() => setEditingProfile(false)}>Cancel</button>
+                <button type="submit">Save</button>
+              </div>
+            </form>
+          ) : (
+            <>
+              <section className="logistics-settings-card">
+                {isManufacturer ? <>
+                  <button type="button"><i><Store size={17} /></i><span><strong>Workshop</strong><small>{workspaceProfile.workshop}</small></span></button>
+                  <button type="button"><i><Package size={17} /></i><span><strong>Capacity</strong><small>{workspaceProfile.capacity}</small></span></button>
+                  <button type="button"><i><ClipboardList size={17} /></i><span><strong>Documents</strong><small>{workspaceProfile.documents}</small></span></button>
+                </> : <>
+                  <button type="button"><i><Users size={17} /></i><span><strong>Team size</strong><small>{workspaceProfile.teamSize}</small></span></button>
+                  <button type="button"><i><Store size={17} /></i><span><strong>Service area</strong><small>{workspaceProfile.serviceArea}</small></span></button>
+                  <button type="button"><i><BriefcaseBusiness size={17} /></i><span><strong>Daily capacity</strong><small>{workspaceProfile.dailyCapacity}</small></span></button>
+                </>}
+                <button type="button" onClick={() => navigate('/cart')}><i><ShoppingCart size={17} /></i><span><strong>My Cart ({cart.length})</strong><small>View saved products & checkout</small></span></button>
+                <LanguageSelector variant="logistics" />
+              </section>
+              <div className="profile-action-row"><button type="button" onClick={() => setEditingProfile(true)}>Edit profile</button><button type="button" onClick={() => toast('Documents verified')}>Documents</button></div>
+            </>
+          )}
           <button className="buyer-profile-logout" onClick={() => { logout(); navigate('/', { replace: true }) }}>Logout</button>
         </main>
       </div>
@@ -393,6 +610,325 @@ export default function RoleWorkspace() {
                 <div className="quotation-history-empty"><p>No quotations with status "{mfgStatusFilter}".</p></div>
               )}
             </>
+          )}
+        </main>
+      </div>
+    )
+  }
+
+  if (isManufacturer && view === 'orders') {
+    const selectedOrder = mfgOrders.find((o) => o.id === selectedMfgOrderId)
+
+    const downloadInvoice = (order) => {
+      const html = `<!doctype html>
+<html><head><meta charset="utf-8"><title>Invoice ${order.id}</title>
+<style>body{font-family:Arial,sans-serif;padding:32px;color:#222;max-width:640px;margin:auto}h1{color:#8C021C;margin:0 0 4px}table{width:100%;border-collapse:collapse;margin:20px 0}th,td{border:1px solid #ddd;padding:10px;text-align:left}th{background:#f7f4ef}</style>
+</head><body>
+<h1>${workspaceProfile.mfgName}</h1>
+<p>${workspaceProfile.workshop} · WoodMart Verified Manufacturer</p><hr/>
+<p><strong>Invoice / Order ID:</strong> ${order.id}<br/>
+<strong>Order Date:</strong> ${order.orderDate}<br/>
+<strong>Status:</strong> ${order.completed ? 'Completed' : 'In Production'}</p>
+<p><strong>Billed To:</strong> ${order.client}<br/>
+<strong>Address:</strong> ${order.address}<br/>
+<strong>Phone:</strong> ${order.phone}</p>
+<table><thead><tr><th>Item</th><th>Specification</th><th>Qty</th><th>Amount (INR)</th></tr></thead>
+<tbody><tr><td>${order.title}</td><td>${order.spec}</td><td>${order.quantity}</td><td>₹${order.amount.toLocaleString('en-IN')}</td></tr></tbody></table>
+<p><strong>Terms:</strong> ${order.terms}</p>
+<h3 style="text-align:right">Total: ₹${order.amount.toLocaleString('en-IN')}</h3>
+</body></html>`
+      const blob = new Blob([html], { type: 'text/html' })
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.href = url
+      a.download = `Invoice-${order.id}.html`
+      a.click()
+      URL.revokeObjectURL(url)
+      toast(`Invoice ${order.id} downloaded`)
+    }
+
+    const markOrderComplete = (orderId) => {
+      setMfgOrders((prev) => prev.map((o) => o.id === orderId ? { ...o, completed: true, isNew: false, stageIndex: 4 } : o))
+      toast(`Order ${orderId} marked as completed`)
+    }
+
+    if (selectedOrder) {
+      const stages = ['Sample approval', 'Material procurement', 'Production', 'Quality check', 'Dispatch & Completed']
+      return (
+        <div className="phone-page logistics-page">
+          <Header title={`Order ${selectedOrder.id}`} back={() => setSelectedMfgOrderId(null)} />
+          <main className="page-content">
+            <section className="logistics-list-card tender-card">
+              <div className="tender-card-head">
+                <div>
+                  <span className="tender-id">{selectedOrder.id} · {selectedOrder.orderDate}</span>
+                  <strong>{selectedOrder.title}</strong>
+                </div>
+                <span className={`quote-status-badge ${selectedOrder.completed ? 'status-accepted' : 'status-viewed'}`}>
+                  {selectedOrder.completed ? 'Completed' : 'Pending'}
+                </span>
+              </div>
+              <div className="tender-meta-grid">
+                <div><UserRound size={13} /><span>{selectedOrder.client}</span></div>
+                <div><Package size={13} /><span>{selectedOrder.quantity}</span></div>
+                <div><IndianRupee size={13} /><span>₹{selectedOrder.amount.toLocaleString('en-IN')}</span></div>
+                <div><CalendarDays size={13} /><span>Due: {selectedOrder.deadline}</span></div>
+              </div>
+            </section>
+
+            <section className="logistics-settings-card" style={{ marginBottom: 12 }}>
+              <button type="button"><i><Package size={17} /></i><span><strong>Specification</strong><small>{selectedOrder.spec}</small></span></button>
+              <button type="button"><i><MapPin size={17} /></i><span><strong>Delivery address</strong><small>{selectedOrder.address}</small></span></button>
+              <button type="button"><i><FileText size={17} /></i><span><strong>Payment terms</strong><small>{selectedOrder.terms}</small></span></button>
+            </section>
+
+            <section style={{ marginBottom: 12 }}>
+              <div className="section-heading"><div><span>PRODUCTION</span><h2>Order stages</h2></div></div>
+              <div className="logistics-list-card">
+                {stages.map((stage, index) => (
+                  <button type="button" key={stage}>
+                    <i>{index + 1}</i>
+                    <span>
+                      <strong>{stage}</strong>
+                      <small>{selectedOrder.completed || index < selectedOrder.stageIndex ? 'Completed' : index === selectedOrder.stageIndex ? 'In progress' : 'Pending'}</small>
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </section>
+
+            <div className="logistics-actions">
+              <a href={`tel:${selectedOrder.phone}`}><Phone size={15} /> Call Client</a>
+              <button type="button" onClick={() => downloadInvoice(selectedOrder)}><Download size={15} /> Download Invoice</button>
+            </div>
+            {!selectedOrder.completed && (
+              <button type="button" className="btn btn-primary full" onClick={() => markOrderComplete(selectedOrder.id)}>
+                <CheckCircle2 size={16} /> Mark as Complete
+              </button>
+            )}
+          </main>
+        </div>
+      )
+    }
+
+    const filteredOrders = mfgOrderFilter === 'All'
+      ? mfgOrders
+      : mfgOrderFilter === 'Completed'
+        ? mfgOrders.filter((o) => o.completed)
+        : mfgOrders.filter((o) => !o.completed)
+
+    return (
+      <div className="phone-page logistics-page">
+        <Header title="Workshop Orders" subtitle="New orders shown at top" back />
+        <main className="page-content">
+          <div className="filter-chips">
+            {['All', 'Pending', 'Completed'].map((tab) => (
+              <button key={tab} type="button" className={mfgOrderFilter === tab ? 'active' : ''} onClick={() => setMfgOrderFilter(tab)}>
+                {tab} ({tab === 'All' ? mfgOrders.length : tab === 'Completed' ? mfgOrders.filter((o) => o.completed).length : mfgOrders.filter((o) => !o.completed).length})
+              </button>
+            ))}
+          </div>
+
+          {filteredOrders.map((order) => (
+            <section className="logistics-list-card tender-card" key={order.id} onClick={() => setSelectedMfgOrderId(order.id)} style={{ cursor: 'pointer' }}>
+              <div className="tender-card-head">
+                <div>
+                  <span className="tender-id">{order.id} · {order.orderDate}{order.isNew ? ' · NEW' : ''}</span>
+                  <strong>{order.title}</strong>
+                </div>
+                <span className={`quote-status-badge ${order.completed ? 'status-accepted' : 'status-sent'}`}>
+                  {order.completed ? 'Completed' : 'Not Completed'}
+                </span>
+              </div>
+              <div className="tender-meta-grid">
+                <div><UserRound size={13} /><span>{order.client}</span></div>
+                <div><Package size={13} /><span>{order.quantity}</span></div>
+                <div><IndianRupee size={13} /><span>₹{order.amount.toLocaleString('en-IN')}</span></div>
+                <div><CalendarDays size={13} /><span>Due: {order.deadline}</span></div>
+              </div>
+            </section>
+          ))}
+        </main>
+      </div>
+    )
+  }
+
+  if (isManufacturer && view === 'catalogue') {
+    const filteredCatalogue = catalogue.filter((item) => {
+      const matchesCat = catCategory === 'All' || item.category === catCategory
+      const q = catQuery.trim().toLowerCase()
+      const matchesQ = !q || item.name.toLowerCase().includes(q) || item.sku.toLowerCase().includes(q) || item.material.toLowerCase().includes(q)
+      return matchesCat && matchesQ
+    })
+
+    const addCatalogueItem = (e) => {
+      e.preventDefault()
+      if (!catForm.name.trim() || !Number(catForm.rate)) {
+        toast('Enter product name and rate', 'error')
+        return
+      }
+      setCatalogue((prev) => [{
+        id: `CAT-${String(Date.now()).slice(-3)}`,
+        sku: catForm.sku.trim() || `WM-${String(Date.now()).slice(-4)}`,
+        name: catForm.name.trim(),
+        category: catForm.category,
+        image: catForm.image || oakDoorImage,
+        rate: Number(catForm.rate),
+        unit: catForm.unit,
+        moq: catForm.moq || '10 units',
+        leadTime: catForm.leadTime || '7–10 days',
+        material: catForm.material.trim() || 'BWR 710 Marine Plywood',
+        finish: catForm.finish.trim() || 'Custom sizes available',
+        active: true,
+        sampleReady: true,
+      }, ...prev])
+      setShowAddCat(false)
+      setCatForm({ name: '', sku: '', category: 'Doors & Frames', image: '', rate: '', unit: 'per unit', moq: '20 units', leadTime: '7–10 days', material: '', finish: '' })
+      toast('Catalogue item added')
+    }
+
+    return (
+      <div className="phone-page logistics-page">
+        <Header title="Workshop Catalogue" subtitle="B2B product specs, MOQ & lead times" back />
+        <main className="page-content">
+          <div className="fk-order-search">
+            <Search size={16} />
+            <input value={catQuery} onChange={(e) => setCatQuery(e.target.value)} placeholder="Search by product, SKU or material..." aria-label="Search catalogue" />
+          </div>
+
+          <div className="filter-chips">
+            {CATALOGUE_CATEGORIES.map((cat) => (
+              <button key={cat} type="button" className={catCategory === cat ? 'active' : ''} onClick={() => setCatCategory(cat)}>
+                {cat}
+              </button>
+            ))}
+          </div>
+
+          <button type="button" className="add-product" style={{ marginBottom: 12 }} onClick={() => setShowAddCat((v) => !v)}>
+            <Plus size={16} /> {showAddCat ? 'Close Form' : 'Add Catalogue Product'}
+          </button>
+
+          {showAddCat && (
+            <form className="quotation-form" style={{ marginBottom: 14 }} onSubmit={addCatalogueItem}>
+              <div className="quotation-form-heading"><h2>New catalogue product</h2><span>B2B Spec</span></div>
+              <label className="quotation-full-field">
+                <span>Product photo</span>
+                <input type="file" accept="image/*" style={{ paddingTop: 9 }} onChange={(e) => {
+                  const file = e.target.files?.[0]
+                  if (file) setCatForm((prev) => ({ ...prev, image: URL.createObjectURL(file) }))
+                }} />
+              </label>
+              <label className="quotation-full-field">
+                <span>Product name *</span>
+                <input required placeholder="e.g. Teak Veneer Flush Door" value={catForm.name} onChange={(e) => setCatForm({ ...catForm, name: e.target.value })} />
+              </label>
+              <div className="quotation-fields">
+                <label>
+                  <span>Category</span>
+                  <Select value={catForm.category} onChange={(e) => setCatForm({ ...catForm, category: e.target.value })}>
+                    {CATALOGUE_CATEGORIES.filter((c) => c !== 'All').map((c) => <option key={c} value={c}>{c}</option>)}
+                  </Select>
+                </label>
+                <label>
+                  <span>SKU Code</span>
+                  <input placeholder="WM-FD-105" value={catForm.sku} onChange={(e) => setCatForm({ ...catForm, sku: e.target.value })} />
+                </label>
+              </div>
+              <div className="quotation-fields">
+                <label>
+                  <span>Rate (₹) *</span>
+                  <input required type="number" min="0" placeholder="3200" value={catForm.rate} onChange={(e) => setCatForm({ ...catForm, rate: e.target.value })} />
+                </label>
+                <label>
+                  <span>Unit</span>
+                  <Select value={catForm.unit} onChange={(e) => setCatForm({ ...catForm, unit: e.target.value })}>
+                    <option>per unit</option><option>per sq ft</option><option>per seat</option><option>per set</option>
+                  </Select>
+                </label>
+              </div>
+              <div className="quotation-fields">
+                <label>
+                  <span>MOQ</span>
+                  <input placeholder="20 units" value={catForm.moq} onChange={(e) => setCatForm({ ...catForm, moq: e.target.value })} />
+                </label>
+                <label>
+                  <span>Lead time</span>
+                  <input placeholder="7–10 days" value={catForm.leadTime} onChange={(e) => setCatForm({ ...catForm, leadTime: e.target.value })} />
+                </label>
+              </div>
+              <label className="quotation-full-field">
+                <span>Core material & thickness</span>
+                <input placeholder="e.g. 18mm BWR 710 Marine Ply · Teak Veneer" value={catForm.material} onChange={(e) => setCatForm({ ...catForm, material: e.target.value })} />
+              </label>
+              <label className="quotation-full-field">
+                <span>Finish & customization</span>
+                <input placeholder="e.g. Matte PU Polish · Custom sizes" value={catForm.finish} onChange={(e) => setCatForm({ ...catForm, finish: e.target.value })} />
+              </label>
+              <button type="submit" className="quotation-submit"><Plus size={16} /> Save to Catalogue</button>
+            </form>
+          )}
+
+          {filteredCatalogue.length ? filteredCatalogue.map((item) => (
+            <section className="logistics-list-card tender-card" key={item.id}>
+              <div style={{ display: 'grid', gridTemplateColumns: '72px minmax(0, 1fr)', gap: 12, alignItems: 'center' }}>
+                <div className="fk-order-thumb" style={{ width: 72, height: 72 }}>
+                  <img src={item.image} alt={item.name} />
+                </div>
+                <div style={{ minWidth: 0 }}>
+                  <div className="tender-card-head">
+                    <div style={{ minWidth: 0 }}>
+                      <span className="tender-id">{item.sku} · {item.category}</span>
+                      <strong style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{item.name}</strong>
+                    </div>
+                    <span className={`quote-status-badge ${item.active ? 'status-accepted' : 'status-expired'}`}>
+                      {item.active ? 'Active' : 'Paused'}
+                    </span>
+                  </div>
+                  <div style={{ marginTop: 4, fontSize: 12, fontWeight: 800, color: 'var(--wood-maroon)' }}>
+                    ₹{Number(item.rate).toLocaleString('en-IN')} <small style={{ color: '#858078', fontWeight: 600 }}>{item.unit}</small>
+                  </div>
+                </div>
+              </div>
+
+              <div className="tender-meta-grid">
+                <div><Package size={13} /><span>MOQ: {item.moq}</span></div>
+                <div><Clock size={13} /><span>Lead: {item.leadTime}</span></div>
+                <div><Layers3 size={13} /><span>{item.material}</span></div>
+                <div><CheckCircle2 size={13} /><span>{item.finish}</span></div>
+              </div>
+
+              <div className="logistics-actions">
+                <button
+                  type="button"
+                  onClick={() => setCatalogue((prev) => prev.map((c) => c.id === item.id ? { ...c, active: !c.active } : c))}
+                >
+                  {item.active ? 'Pause Item' : 'Activate'}
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  onClick={() => navigate('/manufacturer/quotations', {
+                    state: {
+                      tender: {
+                        title: item.name,
+                        client: '',
+                        location: 'Bengaluru',
+                        spec: `${item.material} · MOQ ${item.moq}`,
+                        suggestedAmount: Number(item.rate) * 20,
+                      },
+                    },
+                  })}
+                >
+                  <Send size={14} /> Send Quote
+                </button>
+              </div>
+            </section>
+          )) : (
+            <div className="empty-state">
+              <Package size={30} />
+              <h3>No catalogue items found</h3>
+              <p>Try a different search or add a new workshop product.</p>
+            </div>
           )}
         </main>
       </div>

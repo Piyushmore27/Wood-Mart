@@ -1,6 +1,7 @@
 import { Languages } from 'lucide-react'
 import { INDIAN_LANGUAGES } from '../../i18n/languages'
 import { useStore } from '../../store/useStore'
+import Select from '../ui/Select'
 
 export default function LanguageSelector({ variant = 'card' }) {
   const { language, setLanguage, toast } = useStore()
@@ -22,7 +23,7 @@ export default function LanguageSelector({ variant = 'card' }) {
           <small data-no-translate="true">{current.native} ({current.name})</small>
         </span>
       </div>
-      <select
+      <Select
         aria-label="Select app language"
         value={language}
         onChange={onChange}
@@ -33,7 +34,7 @@ export default function LanguageSelector({ variant = 'card' }) {
             {lang.native} ({lang.name})
           </option>
         ))}
-      </select>
+      </Select>
     </div>
   )
 }

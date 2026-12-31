@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { ArrowLeft, Bell, Building2, Camera, ChevronRight, CircleHelp, CreditCard, LogOut, Package, ClipboardList, Settings, ShoppingCart, Store, Trash2, Truck } from 'lucide-react'
 import { useStore } from '../../store/useStore'
 import LanguageSelector from '../../components/shared/LanguageSelector'
+import Select from '../../components/ui/Select'
 
 export default function SellerProfile() {
   const navigate = useNavigate()
@@ -79,7 +80,7 @@ export default function SellerProfile() {
           <label><span>Mobile number *</span><input value={draft.mobile} inputMode="numeric" maxLength={10} onChange={(event) => setDraft({ ...draft, mobile: event.target.value.replace(/\D/g, '') })} />{errors.mobile && <small className="field-error">{errors.mobile}</small>}</label>
           <label><span>Email *</span><input type="email" value={draft.email} onChange={(event) => setDraft({ ...draft, email: event.target.value })} />{errors.email && <small className="field-error">{errors.email}</small>}</label>
           <h2>Business Details</h2>
-          <label><span>Seller type *</span><select value={draft.sellerType} onChange={(event) => setDraft({ ...draft, sellerType: event.target.value })}><option>Tree Owner/Farmer</option><option>Service Provider</option><option>Transporter</option><option>Furniture Manufacturer</option><option>Interior Contractor</option><option>Recycler</option></select></label>
+          <label><span>Seller type *</span><Select value={draft.sellerType} onChange={(event) => setDraft({ ...draft, sellerType: event.target.value })}><option>Tree Owner/Farmer</option><option>Service Provider</option><option>Transporter</option><option>Furniture Manufacturer</option><option>Interior Contractor</option><option>Recycler</option></Select></label>
           {!isFarmer && <label><span>Company name *</span><input value={draft.companyName} onChange={(event) => setDraft({ ...draft, companyName: event.target.value })} />{errors.companyName && <small className="field-error">{errors.companyName}</small>}</label>}
           {isFarmer && <label><span>Company name (optional)</span><input value={draft.companyName} onChange={(event) => setDraft({ ...draft, companyName: event.target.value })} /></label>}
           <label><span>Description</span><textarea value={draft.description} onChange={(event) => setDraft({ ...draft, description: event.target.value })} /></label>

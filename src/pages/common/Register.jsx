@@ -3,6 +3,7 @@ import { useNavigate, Link } from 'react-router-dom'
 import { ArrowLeft, Eye, EyeOff } from 'lucide-react'
 import { useStore } from '../../store/useStore'
 import Button from '../../components/ui/Button'
+import Select from '../../components/ui/Select'
 import { AUTO_APPROVE } from '../../config/verification'
 
 const DEMO_USERS_KEY = 'woodmart-demo-users'
@@ -133,18 +134,18 @@ export default function Register() {
 
         <label className="auth-field"><span>Full name *</span><input value={form.fullName} onChange={(event) => update('fullName', event.target.value)} placeholder="Enter full name" />{errors.fullName && <small className="field-error">{errors.fullName}</small>}</label>
 
-        <label className="auth-field"><span>Who are you? *</span><select value={form.whoAreYou} onChange={(event) => changeWho(event.target.value)}><option value="">Select role</option><option>Buyer</option><option>Service Provider</option></select>{errors.whoAreYou && <small className="field-error">{errors.whoAreYou}</small>}</label>
+        <label className="auth-field"><span>Who are you? *</span><Select value={form.whoAreYou} onChange={(event) => changeWho(event.target.value)}><option value="">Select role</option><option>Buyer</option><option>Service Provider</option></Select>{errors.whoAreYou && <small className="field-error">{errors.whoAreYou}</small>}</label>
 
         {form.whoAreYou === 'Service Provider' && (
-          <label className="auth-field"><span>Service type *</span><select value={form.providerType} onChange={(event) => changeProviderType(event.target.value)}><option value="">Select service type</option><option>Seller</option><option>Individual</option><option>Logistics</option><option>Manufacturer / Workshop</option><option>Contractor / Team</option></select>{errors.providerType && <small className="field-error">{errors.providerType}</small>}</label>
+          <label className="auth-field"><span>Service type *</span><Select value={form.providerType} onChange={(event) => changeProviderType(event.target.value)}><option value="">Select service type</option><option>Seller</option><option>Individual</option><option>Logistics</option><option>Manufacturer / Workshop</option><option>Contractor / Team</option></Select>{errors.providerType && <small className="field-error">{errors.providerType}</small>}</label>
         )}
 
         {form.providerType === 'Individual' && (
-          <label className="auth-field"><span>Work type *</span><select value={form.workType} onChange={(event) => update('workType', event.target.value)}><option value="">Select work</option><option>Carpenter</option><option>Painter</option><option>Polisher</option><option>Other</option></select>{errors.workType && <small className="field-error">{errors.workType}</small>}</label>
+          <label className="auth-field"><span>Work type *</span><Select value={form.workType} onChange={(event) => update('workType', event.target.value)}><option value="">Select work</option><option>Carpenter</option><option>Painter</option><option>Polisher</option><option>Other</option></Select>{errors.workType && <small className="field-error">{errors.workType}</small>}</label>
         )}
 
         {form.providerType === 'Logistics' && (
-          <label className="auth-field"><span>Logistics type *</span><select value={form.logisticsType} onChange={(event) => changeLogisticsType(event.target.value)}><option value="">Select logistics type</option><option value="Company">Company</option><option value="Truck Driver">Truck Driver</option></select>{errors.logisticsType && <small className="field-error">{errors.logisticsType}</small>}</label>
+          <label className="auth-field"><span>Logistics type *</span><Select value={form.logisticsType} onChange={(event) => changeLogisticsType(event.target.value)}><option value="">Select logistics type</option><option value="Company">Company</option><option value="Truck Driver">Truck Driver</option></Select>{errors.logisticsType && <small className="field-error">{errors.logisticsType}</small>}</label>
         )}
 
         {form.whoAreYou === 'Buyer' && (
@@ -187,7 +188,7 @@ export default function Register() {
         {form.logisticsType === 'Truck Driver' && (
           <section className="register-extra-section">
             <h2>Truck driver details</h2>
-            <label className="auth-field"><span>Vehicle type *</span><select value={form.vehicleType} onChange={(event) => update('vehicleType', event.target.value)}><option value="">Select vehicle</option><option>Pickup</option><option>Mini Truck</option><option>10T Truck</option><option>16T Truck</option></select></label>
+            <label className="auth-field"><span>Vehicle type *</span><Select value={form.vehicleType} onChange={(event) => update('vehicleType', event.target.value)}><option value="">Select vehicle</option><option>Pickup</option><option>Mini Truck</option><option>10T Truck</option><option>16T Truck</option></Select></label>
             <label className="auth-field"><span>Vehicle number *</span><input value={form.vehicleNumber} onChange={(event) => update('vehicleNumber', event.target.value.toUpperCase())} placeholder="MH-01-AB-1234" /></label>
             <label className="auth-field"><span>Capacity *</span><input value={form.capacity} onChange={(event) => update('capacity', event.target.value)} placeholder="e.g. 10 tonnes" /></label>
             <label className="auth-field"><span>Service area *</span><input value={form.serviceArea} onChange={(event) => update('serviceArea', event.target.value)} /></label>

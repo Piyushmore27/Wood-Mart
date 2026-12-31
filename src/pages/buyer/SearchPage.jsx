@@ -6,6 +6,7 @@ import ProductCarousel from '../../components/shared/ProductCarousel'
 import { categories, products } from '../../data/mockData'
 import { serviceCategories } from '../../data/serviceData'
 import { useStore } from '../../store/useStore'
+import Select from '../../components/ui/Select'
 
 export default function SearchPage() {
   const navigate = useNavigate()
@@ -400,17 +401,17 @@ export default function SearchPage() {
               </div>
               <div className="filter-section-title">Species & grade</div>
               <div className="filter-detail-grid">
-                <label><span>Species</span><select value={draftSpecies} onChange={(event) => setDraftSpecies(event.target.value)}>
+                <label><span>Species</span><Select value={draftSpecies} onChange={(event) => setDraftSpecies(event.target.value)}>
                   {['All', ...new Set(products.map((item) => item.species))].map((item) => <option key={item}>{item}</option>)}
-                </select></label>
-                <label><span>Grade</span><select value={draftGrade} onChange={(event) => setDraftGrade(event.target.value)}>
+                </Select></label>
+                <label><span>Grade</span><Select value={draftGrade} onChange={(event) => setDraftGrade(event.target.value)}>
                   {['All', ...new Set(products.map((item) => item.grade))].map((item) => <option key={item}>{item}</option>)}
-                </select></label>
+                </Select></label>
               </div>
               <div className="filter-detail-grid">
-                <label><span>Location</span><select value={draftLocation} onChange={(event) => setDraftLocation(event.target.value)}>
+                <label><span>Location</span><Select value={draftLocation} onChange={(event) => setDraftLocation(event.target.value)}>
                   {['All', ...new Set(products.map((item) => item.location))].map((item) => <option key={item}>{item}</option>)}
-                </select></label>
+                </Select></label>
                 <label className="verified-filter"><input type="checkbox" checked={draftVerifiedOnly} onChange={(event) => setDraftVerifiedOnly(event.target.checked)} /><span>Verified suppliers</span></label>
               </div>
               <div className="filter-section-title">Sort by</div>

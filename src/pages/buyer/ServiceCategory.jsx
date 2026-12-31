@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { CheckCircle2, Search, SlidersHorizontal, Star } from 'lucide-react'
 import Header from '../../components/layout/Header'
+import Select from '../../components/ui/Select'
 import { serviceCategories, serviceProviders } from '../../data/serviceData'
 
 export default function ServiceCategory() {
@@ -43,8 +44,8 @@ export default function ServiceCategory() {
 
         {filtersOpen && (
           <div className="service-filter-panel">
-            <label><span>City</span><select value={city} onChange={(event) => setCity(event.target.value)}>{cities.map((item) => <option key={item}>{item}</option>)}</select></label>
-            <label><span>Minimum rating</span><select value={minRating} onChange={(event) => setMinRating(event.target.value)}><option value="0">All ratings</option><option value="4.5">4.5 and above</option><option value="4.7">4.7 and above</option></select></label>
+            <label><span>City</span><Select value={city} onChange={(event) => setCity(event.target.value)}>{cities.map((item) => <option key={item}>{item}</option>)}</Select></label>
+            <label><span>Minimum rating</span><Select value={minRating} onChange={(event) => setMinRating(event.target.value)}><option value="0">All ratings</option><option value="4.5">4.5 and above</option><option value="4.7">4.7 and above</option></Select></label>
             <label className="service-check"><input type="checkbox" checked={verified} onChange={(event) => setVerified(event.target.checked)} /><span>Verified only</span></label>
             <label className="service-check"><input type="checkbox" checked={available} onChange={(event) => setAvailable(event.target.checked)} /><span>Available now</span></label>
           </div>

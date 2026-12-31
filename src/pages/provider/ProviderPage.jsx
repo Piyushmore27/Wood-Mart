@@ -16,6 +16,15 @@ export default function ProviderPage() {
   const [start, setStart] = useState('10:00')
   const [end, setEnd] = useState('11:00')
   const [repeatWeekly, setRepeatWeekly] = useState(false)
+  const [editingProfile, setEditingProfile] = useState(false)
+  const [providerProfile, setProviderProfile] = useState({
+    name: 'Suresh Acharya',
+    workType: 'Carpenter',
+    experience: '8 years',
+    serviceArea: 'Indiranagar & Bengaluru',
+    visitCharge: '₹499 per visit',
+    portfolio: '12 completed projects',
+  })
 
   const signOut = () => {
     logout()
@@ -52,21 +61,50 @@ export default function ProviderPage() {
         <Header title="Service Provider Profile" back />
         <main className="page-content">
           <section className="role-profile-card logistics-company-card">
-            <div className="role-profile-avatar"><span>SC</span><button><Camera size={14} /></button></div>
-            <strong>Suresh Carpenter</strong>
-            <small>Carpenter · 8 years experience</small>
+            <div className="role-profile-avatar"><span>{providerProfile.name.split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase()}</span><button type="button" onClick={() => toast('Profile photo upload opened')}><Camera size={14} /></button></div>
+            <strong>{providerProfile.name}</strong>
+            <small>{providerProfile.workType} · {providerProfile.experience} experience</small>
             <b><Star size={14} fill="currentColor" /> 4.8 (46 reviews)</b>
           </section>
-          <section className="logistics-settings-card">
-            <button type="button"><i><Wrench size={17} /></i><span><strong>Work type</strong><small>Carpenter</small></span></button>
-            <button type="button"><i><BriefcaseBusiness size={17} /></i><span><strong>Experience</strong><small>8 years</small></span></button>
-            <button type="button"><i><MapPin size={17} /></i><span><strong>Service area</strong><small>Mumbai and Navi Mumbai</small></span></button>
-            <button type="button"><i><IndianRupee size={17} /></i><span><strong>Visit charge</strong><small>₹499 per visit</small></span></button>
-            <button type="button"><i><Store size={17} /></i><span><strong>Portfolio</strong><small>12 completed projects</small></span></button>
-            <button type="button" onClick={() => navigate('/cart')}><i><ShoppingCart size={17} /></i><span><strong>My Cart ({cart.length})</strong><small>View saved products & checkout</small></span></button>
-            <LanguageSelector variant="logistics" />
-          </section>
-          <div className="profile-action-row"><button onClick={() => toast('Demo profile edit opened')}>Edit profile</button><button onClick={() => toast('Change photo')}>Photo</button></div>
+          {editingProfile ? (
+            <form
+              className="quotation-form"
+              onSubmit={(e) => {
+                e.preventDefault()
+                setEditingProfile(false)
+                toast('Provider profile updated')
+              }}
+            >
+              <div className="quotation-form-heading"><h2>Edit provider profile</h2><span>Saved locally</span></div>
+              <label className="quotation-full-field"><span>Full name</span><input value={providerProfile.name} onChange={(e) => setProviderProfile({ ...providerProfile, name: e.target.value })} /></label>
+              <div className="quotation-fields">
+                <label><span>Work type</span><input value={providerProfile.workType} onChange={(e) => setProviderProfile({ ...providerProfile, workType: e.target.value })} /></label>
+                <label><span>Experience</span><input value={providerProfile.experience} onChange={(e) => setProviderProfile({ ...providerProfile, experience: e.target.value })} /></label>
+              </div>
+              <label className="quotation-full-field"><span>Service area</span><input value={providerProfile.serviceArea} onChange={(e) => setProviderProfile({ ...providerProfile, serviceArea: e.target.value })} /></label>
+              <div className="quotation-fields">
+                <label><span>Visit charge</span><input value={providerProfile.visitCharge} onChange={(e) => setProviderProfile({ ...providerProfile, visitCharge: e.target.value })} /></label>
+                <label><span>Portfolio</span><input value={providerProfile.portfolio} onChange={(e) => setProviderProfile({ ...providerProfile, portfolio: e.target.value })} /></label>
+              </div>
+              <div className="profile-action-row">
+                <button type="button" onClick={() => setEditingProfile(false)}>Cancel</button>
+                <button type="submit">Save</button>
+              </div>
+            </form>
+          ) : (
+            <>
+              <section className="logistics-settings-card">
+                <button type="button"><i><Wrench size={17} /></i><span><strong>Work type</strong><small>{providerProfile.workType}</small></span></button>
+                <button type="button"><i><BriefcaseBusiness size={17} /></i><span><strong>Experience</strong><small>{providerProfile.experience}</small></span></button>
+                <button type="button"><i><MapPin size={17} /></i><span><strong>Service area</strong><small>{providerProfile.serviceArea}</small></span></button>
+                <button type="button"><i><IndianRupee size={17} /></i><span><strong>Visit charge</strong><small>{providerProfile.visitCharge}</small></span></button>
+                <button type="button"><i><Store size={17} /></i><span><strong>Portfolio</strong><small>{providerProfile.portfolio}</small></span></button>
+                <button type="button" onClick={() => navigate('/cart')}><i><ShoppingCart size={17} /></i><span><strong>My Cart ({cart.length})</strong><small>View saved products & checkout</small></span></button>
+                <LanguageSelector variant="logistics" />
+              </section>
+              <div className="profile-action-row"><button type="button" onClick={() => setEditingProfile(true)}>Edit profile</button><button type="button" onClick={() => toast('Profile photo upload opened')}>Photo</button></div>
+            </>
+          )}
           <button className="buyer-profile-logout" onClick={signOut}>Logout</button>
         </main>
       </div>

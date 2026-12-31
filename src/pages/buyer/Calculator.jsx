@@ -7,6 +7,7 @@ import {
   RefreshCw, Share2, Trash2,
 } from 'lucide-react'
 import Header from '../../components/layout/Header'
+import Select from '../../components/ui/Select'
 import { useStore } from '../../store/useStore'
 
 const UNIT_METRES = {
@@ -274,21 +275,21 @@ export default function Calculator() {
           <div className="calculator-options-grid">
             <label>
               <span>Wood type</span>
-              <select value={woodType} onChange={(event) => setWoodType(event.target.value)}>
+              <Select value={woodType} onChange={(event) => setWoodType(event.target.value)}>
                 <option>Teak</option>
                 <option>Sal</option>
                 <option>Rosewood</option>
                 <option>Pine</option>
                 <option>Plywood</option>
-              </select>
+              </Select>
             </label>
             {tab === 'log' && (
               <label>
                 <span>Log method</span>
-                <select value={logMethod} onChange={(event) => setLogMethod(event.target.value)}>
+                <Select value={logMethod} onChange={(event) => setLogMethod(event.target.value)}>
                   <option>True Cylinder</option>
                   <option>Hoppus</option>
-                </select>
+                </Select>
               </label>
             )}
             {tab !== 'reverse' && (
@@ -307,10 +308,10 @@ export default function Calculator() {
               </label>
               <label>
                 <span>Unit</span>
-                <select value={targetUnit} onChange={(event) => setTargetUnit(event.target.value)}>
+                <Select value={targetUnit} onChange={(event) => setTargetUnit(event.target.value)}>
                   <option>CFT</option>
                   <option>CMT</option>
-                </select>
+                </Select>
               </label>
               <div className="reverse-result">
                 <span>Pieces needed</span>
@@ -382,11 +383,11 @@ export default function Calculator() {
                     </label>
                     <label className="basis-field">
                       <span>Rate basis</span>
-                      <select value={row.rateBasis} onChange={(event) => updateRow(row.id, 'rateBasis', event.target.value)}>
+                      <Select value={row.rateBasis} onChange={(event) => updateRow(row.id, 'rateBasis', event.target.value)}>
                         {tab === 'sheet'
                           ? <><option value="sq m">Per sq m</option><option value="sq ft">Per sq ft</option><option value="piece">Per piece</option></>
                           : <><option value="CFT">Per CFT</option><option value="CMT">Per CMT</option><option value="sq ft">Per sq ft</option><option value="sq m">Per sq m</option><option value="piece">Per piece</option></>}
-                      </select>
+                      </Select>
                     </label>
                   </div>
                 )}
@@ -461,9 +462,9 @@ function DimensionField({ label, row, field, unitField, updateRow }) {
           onChange={(event) => updateRow(row.id, field, event.target.value)}
           placeholder="0"
         />
-        <select value={row[unitField]} onChange={(event) => updateRow(row.id, unitField, event.target.value)} aria-label={`${label} unit`}>
+        <Select value={row[unitField]} onChange={(event) => updateRow(row.id, unitField, event.target.value)} aria-label={`${label} unit`}>
           {Object.keys(UNIT_METRES).map((unit) => <option key={unit} value={unit}>{unit}</option>)}
-        </select>
+        </Select>
       </div>
       {error && <small className="field-error">{error}</small>}
     </label>
